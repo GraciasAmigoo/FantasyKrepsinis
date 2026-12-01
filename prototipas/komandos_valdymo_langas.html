@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Komandos valdymas – Fantasy krepšinis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-window="Komandos valdymo langas">
+    <header class="top">
+      <a href="index.html" data-nav="home" title="Pagrindinis langas">
+        Fantasy krepšinis
+      </a>
+      <button type="button" onclick="history.back()">← Atgal</button>
+    </header>
+    <main class="wrap">
+      <div class="ph">
+        <span class="tag">«boundary» Komandos valdymo langas</span>
+        <h1>Komandos valdymas</h1>
+        <p class="sub">Nustatykite starto penketą ir kapitoną</p>
+        <p>
+          <a class="btn" href="komandos_redagavimo_langas.html">
+            Redaguoti sudėtį (pridėti / šalinti)
+          </a>
+        </p>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>Sudėtis</h2></div>
+        <table>
+          <tr>
+            <th>Poz.</th>
+            <th>Žaidėjas</th>
+            <th>Būsena komandoje</th>
+            <th>Kapitonas</th>
+            <th>Sveikatos būklė</th>
+          </tr>
+          <tr>
+            <td>—</td>
+            <td>—</td>
+            <td>
+              <select name="">
+                <option>Starto penketas</option>
+                <option>Atsarginis</option>
+                <option>Neaktyvus</option>
+              </select>
+            </td>
+            <td><input type="radio" name="kap" /></td>
+            <td>—</td>
+          </tr>
+        </table>
+      </div>
+      <button type="button" class="btn pri">Išsaugoti pakeitimus</button>
+      <div class="note bad">
+        Klaidos pranešimas: pakeitimai pažeidžia lygos taisykles.
+      </div>
+    </main>
+  </body>
+</html>

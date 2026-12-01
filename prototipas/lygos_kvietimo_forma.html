@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kvietimas į lygą – Fantasy krepšinis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-window="Lygos kvietimo forma">
+    <header class="top">
+      <a href="index.html" data-nav="home" title="Pagrindinis langas">
+        Fantasy krepšinis
+      </a>
+      <button type="button" onclick="history.back()">← Atgal</button>
+    </header>
+    <main class="wrap mid">
+      <div class="ph">
+        <span class="tag">«boundary» Lygos kvietimo forma</span>
+        <h1>Kvietimas į lygą</h1>
+      </div>
+      <div class="card">
+        <div>
+          <div class="f">
+            <label>Lyga</label>
+            <br />
+            <select name="">
+              <option>Pasirinkite lygą…</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Kvietimo nuoroda</label>
+            <br />
+            <input type="text" readonly />
+          </div>
+          <button type="button" class="btn">Kopijuoti</button>
+          <div class="f">
+            <label>Kvietimo kodas</label>
+            <br />
+            <input type="text" readonly />
+          </div>
+          <button type="button" class="btn">Generuoti naują</button>
+          <div class="f">
+            <label>Pakviesti el. paštu</label>
+            <br />
+            <input type="email" />
+          </div>
+          <button type="button" class="btn pri">Siųsti kvietimą</button>
+          <a class="btn" href="administruojamu_lygu_langas.html" data-nav="grizti">
+            Baigti
+          </a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

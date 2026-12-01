@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rolės priskyrimas – Fantasy krepšinis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-window="Rolių priskyrimo forma">
+    <header class="top">
+      <a href="index.html" data-nav="home" title="Pagrindinis langas">
+        Fantasy krepšinis
+      </a>
+      <button type="button" onclick="history.back()">← Atgal</button>
+    </header>
+    <main class="wrap narrow">
+      <div class="ph">
+        <span class="tag">«boundary» Rolių priskyrimo forma</span>
+        <h1>Rolės priskyrimas</h1>
+      </div>
+      <div class="card">
+        <p>Naudotojas: —</p>
+        <p>Dabartinė rolė: —</p>
+        <div>
+          <div class="f">
+            <label>Nauja rolė</label>
+            <br />
+            <label>
+              <input type="radio" name="role" value="naudotojas" />
+              IS naudotojas
+            </label>
+            <label>
+              <input type="radio" name="role" value="lyga" />
+              Lygos administratorius
+            </label>
+            <label>
+              <input type="radio" name="role" value="admin" />
+              Administratorius
+            </label>
+          </div>
+          <div class="f">
+            <label>
+              Administruojama lyga (jei priskiriama lygos administratoriaus rolė)
+            </label>
+            <br />
+            <select name="">
+              <option>Pasirinkite lygą…</option>
+            </select>
+          </div>
+          <div class="note bad">Klaidos pranešimas: rolės priskirti negalima.</div>
+          <a class="btn pri" href="naudotoju_saraso_langas.html" data-nav="grizti">
+            Priskirti rolę
+          </a>
+          <a class="btn" href="naudotoju_saraso_langas.html" data-nav="grizti">
+            Atšaukti
+          </a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

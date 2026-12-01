@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lygos redagavimas – Fantasy krepšinis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-window="Lygos redagavimo langas">
+    <header class="top">
+      <a href="index.html" data-nav="home" title="Pagrindinis langas">
+        Fantasy krepšinis
+      </a>
+      <button type="button" onclick="history.back()">← Atgal</button>
+    </header>
+    <main class="wrap mid">
+      <div class="ph">
+        <span class="tag">«boundary» Lygos redagavimo langas</span>
+        <h1>Lygos redagavimas</h1>
+        <p>
+          <a class="btn" href="tasku_formules_langas.html">Taškų skaičiavimo formulė</a>
+        </p>
+      </div>
+      <div class="card">
+        <div>
+          <div class="f">
+            <label>Pavadinimas</label>
+            <br />
+            <input type="text" />
+          </div>
+          <div class="f">
+            <label>Maksimalus komandų skaičius</label>
+            <br />
+            <input type="number" />
+          </div>
+          <div class="f">
+            <label>Tipas</label>
+            <br />
+            <select name="">
+              <option>Privati</option>
+              <option>Vieša</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Žaidėjų keitimų langas</label>
+            <br />
+            <label>
+              <input type="radio" name="keit" value="Atidarytas" />
+              Atidarytas
+            </label>
+            <label>
+              <input type="radio" name="keit" value="Uzdarytas" />
+              Uždarytas
+            </label>
+          </div>
+          <div class="f">
+            <label>Šaukimo pradžia</label>
+            <br />
+            <input type="text" />
+          </div>
+          <div class="f">
+            <label>Šaukimo pabaiga</label>
+            <br />
+            <input type="text" />
+          </div>
+          <div class="f">
+            <label>Šaukimo laiko limitas (s)</label>
+            <br />
+            <input type="number" />
+          </div>
+          <div class="f">
+            <label>Šaukimo tipas</label>
+            <br />
+            <select name="">
+              <option>Gyvatėlė</option>
+              <option>Atsitiktinis</option>
+            </select>
+          </div>
+          <p>Šaukimo būsena: —</p>
+          <div class="note bad">Klaidos pranešimas: neteisingi lygos duomenys.</div>
+          <button type="button" class="btn pri">Išsaugoti pakeitimus</button>
+          <a class="btn" href="administruojamu_lygu_langas.html" data-nav="grizti">
+            Atšaukti
+          </a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

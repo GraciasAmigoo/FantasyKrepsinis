@@ -1,0 +1,249 @@
+/* Fantasy krepšinis - paprastas stilius */
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background-color: #f2f2f2;
+  color: #222;
+}
+
+a {
+  color: #d35400;
+}
+
+/* viršutinė juosta */
+.top {
+  background-color: #333;
+  color: white;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.top a {
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* puslapio turinys */
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.narrow {
+  max-width: 500px;
+}
+.mid {
+  max-width: 800px;
+}
+
+.tag {
+  font-size: 12px;
+  color: #888;
+}
+
+.sub,
+.muted,
+.small {
+  color: #666;
+  font-size: 13px;
+}
+
+/* blokai */
+.card {
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 10px;
+  margin-bottom: 15px;
+}
+
+.ch {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 8px;
+}
+
+/* stulpeliai */
+.grid2,
+.grid2e,
+.grid3,
+.grid4 {
+  display: flex;
+  gap: 15px;
+}
+
+.grid2 > div,
+.grid2e > div,
+.grid3 > div,
+.grid4 > div {
+  flex: 1;
+}
+
+/* lentelės */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border-bottom: 1px solid #ddd;
+  padding: 6px;
+  text-align: left;
+}
+
+th {
+  background-color: #eee;
+}
+
+tr.me {
+  background-color: #ffe5cc;
+  font-weight: bold;
+}
+
+/* mygtukai */
+.btn {
+  display: inline-block;
+  padding: 6px 12px;
+  margin: 2px;
+  border: 1px solid #999;
+  background-color: #eee;
+  color: #222;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn.pri,
+.btn.ok {
+  background-color: #e67e22;
+  border-color: #e67e22;
+  color: white;
+}
+
+.btn.bad {
+  background-color: #d9534f;
+  border-color: #d9534f;
+  color: white;
+}
+
+/* formos */
+.f {
+  margin-bottom: 10px;
+}
+
+label {
+  font-weight: bold;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+}
+
+.code input {
+  width: 40px;
+  text-align: center;
+}
+
+.searchbar,
+.composer {
+  display: flex;
+  gap: 5px;
+}
+
+/* pranešimai */
+.note {
+  padding: 8px;
+  margin: 8px 0;
+  background-color: #e8f0fe;
+}
+
+.note.bad {
+  background-color: #fde2e2;
+}
+
+.pl span {
+  display: block;
+  color: #666;
+  font-size: 12px;
+}
+
+/* pagrindinis langas */
+.app {
+  display: flex;
+}
+
+.app .wrap {
+  flex: 1;
+}
+
+.side {
+  width: 200px;
+  background-color: #444;
+  padding: 10px;
+}
+
+.side a {
+  display: block;
+  color: white;
+  padding: 5px;
+  text-decoration: none;
+}
+
+.sec {
+  color: #bbb;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+/* kita */
+.log {
+  font-family: monospace;
+  background-color: #222;
+  color: #7f7;
+  padding: 10px;
+}
+
+.msg {
+  background-color: #eee;
+  padding: 6px 10px;
+  margin: 5px 0;
+  width: 60%;
+}
+
+.msg.me {
+  background-color: #ffe0c7;
+  margin-left: auto;
+}
+
+.list-item {
+  display: block;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  color: #222;
+  text-decoration: none;
+}
+
+.timer {
+  font-size: 32px;
+  font-weight: bold;
+}

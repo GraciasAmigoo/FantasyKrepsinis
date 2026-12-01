@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Žaidėjų reitingai – Fantasy krepšinis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-window="Žaidėjų reitingų langas">
+    <header class="top">
+      <a href="index.html" data-nav="home" title="Pagrindinis langas">
+        Fantasy krepšinis
+      </a>
+      <button type="button" onclick="history.back()">← Atgal</button>
+    </header>
+    <main class="wrap">
+      <div class="ph">
+        <span class="tag">«boundary» Žaidėjų reitingų langas</span>
+        <h1>Žaidėjų reitingai</h1>
+        <p class="sub">Surikiuota pagal virtualių taškų vidurkį</p>
+      </div>
+      <div class="card">
+        <div class="searchbar">
+          <select name="">
+            <option>Visos pozicijos</option>
+            <option>Įžaidėjas</option>
+            <option>Atakuojantis gynėjas</option>
+            <option>Lengvasis krašto puolėjas</option>
+            <option>Sunkusis krašto puolėjas</option>
+            <option>Vidurio puolėjas</option>
+          </select>
+          <select name="">
+            <option>Visos realios komandos</option>
+          </select>
+          <button type="button" class="btn">Filtruoti</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>Reitingų lentelė</h2></div>
+        <table>
+          <tr>
+            <th>#</th>
+            <th>Žaidėjas</th>
+            <th>Pozicija</th>
+            <th>Reali komanda</th>
+            <th>Sužaista</th>
+            <th>Vid. virtualūs taškai</th>
+          </tr>
+          <tr>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </table>
+      </div>
+    </main>
+  </body>
+</html>

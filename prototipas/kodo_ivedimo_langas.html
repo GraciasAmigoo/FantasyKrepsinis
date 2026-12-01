@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kodo įvedimas – Fantasy krepšinis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-window="Kodo įvedimo langas">
+    <header class="top">
+      <a href="index.html" data-nav="home" title="Pagrindinis langas">
+        Fantasy krepšinis
+      </a>
+      <button type="button" onclick="history.back()">← Atgal</button>
+    </header>
+    <main class="wrap narrow">
+      <div class="ph">
+        <span class="tag">«boundary» Kodo įvedimo langas</span>
+        <h1>Įveskite patvirtinimo kodą</h1>
+      </div>
+      <div class="card">
+        <div>
+          <div class="code">
+            <input maxlength="1" />
+            <input maxlength="1" />
+            <input maxlength="1" />
+            <input maxlength="1" />
+            <input maxlength="1" />
+            <input maxlength="1" />
+          </div>
+          <br />
+          <a class="btn pri" href="index.html" data-nav="grizti">Patvirtinti</a>
+          <button type="button" class="btn">Siųsti kodą iš naujo</button>
+          <div class="note bad">
+            Klaidos pranešimas: neteisingas arba pasibaigęs kodas.
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
