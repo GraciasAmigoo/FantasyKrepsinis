@@ -1,0 +1,16 @@
+# Frontend
+node_modules/
+dist/
+
+# Backend
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Kita
+.env
+.DS_Store
+*.log

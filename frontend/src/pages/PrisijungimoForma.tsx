@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Alert, Box, Button, TextField, Typography } from '@mui/material'
+import { useAuth } from '../AuthContext'
+
+// Formos laukai ir jų taisyklės
+const schema = z.object({
+  prisijungimoVardas: z.string().min(1, 'Įveskite prisijungimo vardą'),
+  slaptazodis: z.string().min(1, 'Įveskite slaptažodį'),
+})
+type Laukai = z.infer<typeof schema>
+
+export default function PrisijungimoForma() {
+  const { prisijungti } = useAuth()
+  const navigate = useNavigate()
+  const [klaida, setKlaida] = useState('')
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Laukai>({ resolver: zodResolver(schema) })
+
+  async function pateikti(d: Laukai) {
+    try {
+      await prisijungti(d.prisijungimoVardas, d.slaptazodis)
+      navigate('/')
+    } catch {
+      setKlaida('Neteisingas prisijungimo vardas arba slaptažodis')
+    }
+  }
+
+  return (
+    <Box component="form" onSubmit={handleSubmit(pateikti)} sx={{ maxWidth: 400 }}>
+      <Typography variant="h5" sx={{ mb: 2 }}>
+        Prisijungimas
+      </Typography>
+      {klaida && <Alert severity="error">{klaida}</Alert>}
+      <TextField
+        label="Prisijungimo vardas"
+        fullWidth
+        margin="normal"
+        {...register('prisijungimoVardas')}
+        error={!!errors.prisijungimoVardas}
+        helperText={errors.prisijungimoVardas?.message}
+      />
+      <TextField
+        label="Slaptažodis"
+        type="password"
+        fullWidth
+        margin="normal"
+        {...register('slaptazodis')}
+        error={!!errors.slaptazodis}
+        helperText={errors.slaptazodis?.message}
+      />
+      <Button type="submit" variant="contained" sx={{ mt: 2 }}>
+        Prisijungti
+      </Button>
+    </Box>
+  )
+}

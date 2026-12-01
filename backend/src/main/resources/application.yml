@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    # XAMPP MySQL: naudotojas root, slaptažodžio nėra. Jei jūsų root turi slaptažodį, įrašykite jį žemiau.
+    url: jdbc:mysql://localhost:3306/fantasy
+    username: root
+    password: ""
+  jpa:
+    hibernate:
+      # Lenteles kuria tik Flyway migracijos (db/migration), Hibernate jų nekeičia.
+      ddl-auto: none
+    open-in-view: true
+  flyway:
+    # Leidžia paleisti migracijas, kurių numeris mažesnis už jau įvykdytas (kiekvienas narys turi savo numerių rėžį).
+    out-of-order: true
+
+server:
+  port: 8080
