@@ -15,6 +15,10 @@ import KomandosRedagavimoForma from './pages/KomandosRedagavimoForma'
 import ZaidejoProfilioLangas from './pages/ZaidejoProfilioLangas'
 import NaudotojuSarasoLangas from './pages/NaudotojuSarasoLangas'
 import RoliuPriskyrimoForma from './pages/RoliuPriskyrimoForma'
+import PokalbiuLangas from './pages/PokalbiuLangas'
+import NaujoPokalbioLangas from './pages/NaujoPokalbioLangas'
+import PokalbioLangas from './pages/PokalbioLangas'
+
 
 export default function App() {
   const { vartotojas, atsijungti } = useAuth()
@@ -39,7 +43,18 @@ export default function App() {
           </Typography>
           {vartotojas ? (
             <>
-              <Typography sx={{ mr: 2 }}>{vartotojas.prisijungimoVardas}</Typography>
+              <Button
+                color="inherit"
+                component={Link}
+                to="/pokalbiai"
+              >
+                Pokalbiai
+              </Button>
+
+              <Typography sx={{ mr: 2 }}>
+                {vartotojas.prisijungimoVardas}
+              </Typography>
+
               <Button color="inherit" onClick={paspaustaAtsijungti}>
                 Atsijungti
               </Button>
@@ -74,6 +89,9 @@ export default function App() {
           <Route path="/zaidejai/:id" element={<ZaidejoProfilioLangas />} />
           <Route path="/naudotojai" element={<NaudotojuSarasoLangas />} />
           <Route path="/naudotojai/:id/role" element={<RoliuPriskyrimoForma />} />
+          <Route path="/pokalbiai" element={<PokalbiuLangas />} />
+          <Route  path="/pokalbiai/naujas"  element={<NaujoPokalbioLangas />}/>
+          <Route path="/pokalbiai/:id" element={<PokalbioLangas />} />
         </Routes>
       </Container>
     </>

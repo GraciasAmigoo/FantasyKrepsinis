@@ -1,8 +1,10 @@
 import axios from 'axios'
 
 // Visos užklausos eina į /api/... (Vite jas perduoda į Spring Boot)
-export const api = axios.create({ baseURL: '/api' })
-
+export const api = axios.create({
+  baseURL: '/api',
+  withCredentials: true
+})
 // Prisijungęs naudotojas (toks, kokį grąžina backend)
 export type Vartotojas = {
   id: number
