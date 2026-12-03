@@ -4,6 +4,17 @@ import { useAuth } from './AuthContext'
 import PagrindinisLangas from './pages/PagrindinisLangas'
 import PrisijungimoForma from './pages/PrisijungimoForma'
 import RegistracijosForma from './pages/RegistracijosForma'
+// Dovydo R. dalis
+import PaskyrosAutentifikavimoLangas from './pages/PaskyrosAutentifikavimoLangas'
+import KodoIvedimoLangas from './pages/KodoIvedimoLangas'
+import LygosKurimoForma from './pages/LygosKurimoForma'
+import AdministruojamuLyguLangas from './pages/AdministruojamuLyguLangas'
+import LygosRedagavimoLangas from './pages/LygosRedagavimoLangas'
+import LygosLangas from './pages/LygosLangas'
+import KomandosRedagavimoForma from './pages/KomandosRedagavimoForma'
+import ZaidejoProfilioLangas from './pages/ZaidejoProfilioLangas'
+import NaudotojuSarasoLangas from './pages/NaudotojuSarasoLangas'
+import RoliuPriskyrimoForma from './pages/RoliuPriskyrimoForma'
 
 export default function App() {
   const { vartotojas, atsijungti } = useAuth()
@@ -52,6 +63,17 @@ export default function App() {
           <Route path="/" element={<PagrindinisLangas />} />
           <Route path="/prisijungimas" element={<PrisijungimoForma />} />
           <Route path="/registracija" element={<RegistracijosForma />} />
+          {/* Dovydo R. dalis */}
+          <Route path="/autentifikavimas" element={<PaskyrosAutentifikavimoLangas />} />
+          <Route path="/kodas" element={<KodoIvedimoLangas />} />
+          <Route path="/lygos/nauja" element={<LygosKurimoForma />} />
+          <Route path="/administruojamos-lygos" element={<AdministruojamuLyguLangas />} />
+          <Route path="/lygos/:id" element={<LygosLangas />} />
+          <Route path="/lygos/:id/redagavimas" element={<LygosRedagavimoLangas />} />
+          <Route path="/komandos/:id/redagavimas" element={<KomandosRedagavimoForma />} />
+          <Route path="/zaidejai/:id" element={<ZaidejoProfilioLangas />} />
+          <Route path="/naudotojai" element={<NaudotojuSarasoLangas />} />
+          <Route path="/naudotojai/:id/role" element={<RoliuPriskyrimoForma />} />
         </Routes>
       </Container>
     </>

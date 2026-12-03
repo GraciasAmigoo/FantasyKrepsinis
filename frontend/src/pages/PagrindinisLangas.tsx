@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Typography, List, ListItem, ListItemText } from '@mui/material'
-import { api } from '../api'
+import { Link } from 'react-router-dom'
+import { Box, Button, List, ListItemButton, ListItemText, Typography } from '@mui/material'
+import { api, tekstas } from '../api'
 import { useAuth } from '../AuthContext'
 
 type Lyga = {
@@ -26,20 +27,44 @@ export default function PagrindinisLangas() {
     return <Typography>Sveiki! Prisijunkite arba užsiregistruokite.</Typography>
   }
 
+  const administratorius = vartotojas.role === 'ADMINISTRATORIUS'
+  const lygosAdministratorius = vartotojas.role === 'LYGOS_ADMINISTRATORIUS'
+
   return (
     <>
       <Typography variant="h5">Sveiki, {vartotojas.vardas}!</Typography>
+      <Typography color="text.secondary">Rolė: {tekstas(vartotojas.role)}</Typography>
+
+      {/* Mygtukai pagal rolę */}
+      <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        {administratorius && (
+          <Button variant="contained" component={Link} to="/lygos/nauja">
+            Sukurti lygą
+          </Button>
+        )}
+        {(administratorius || lygosAdministratorius) && (
+          <Button variant="outlined" component={Link} to="/administruojamos-lygos">
+            Administruojamos lygos
+          </Button>
+        )}
+        {administratorius && (
+          <Button variant="outlined" component={Link} to="/naudotojai">
+            Naudotojai
+          </Button>
+        )}
+      </Box>
+
       <Typography variant="h6" sx={{ mt: 3 }}>
         Lygos
       </Typography>
       <List>
         {lygos.map((l) => (
-          <ListItem key={l.id} divider>
+          <ListItemButton key={l.id} divider component={Link} to={`/lygos/${l.id}`}>
             <ListItemText
               primary={l.pavadinimas}
-              secondary={`${l.tipas}, iki ${l.maksimalusKomanduSkaicius} komandų`}
+              secondary={`${tekstas(l.tipas)}, iki ${l.maksimalusKomanduSkaicius} komandų`}
             />
-          </ListItem>
+          </ListItemButton>
         ))}
       </List>
     </>

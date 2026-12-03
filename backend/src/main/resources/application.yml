@@ -12,6 +12,16 @@ spring:
   flyway:
     # Leidžia paleisti migracijas, kurių numeris mažesnis už jau įvykdytas (kiekvienas narys turi savo numerių rėžį).
     out-of-order: true
+  # Tikri el. laiškai (nebūtina). Kol tai užkomentuota, patvirtinimo kodas rašomas į IntelliJ konsolę.
+  # Gmail: reikia „App password“ (Google paskyra -> Sauga -> Programų slaptažodžiai). Šio slaptažodžio necommitinkite!
+  # mail:
+  #   host: smtp.gmail.com
+  #   port: 587
+  #   username: jusu.pastas@gmail.com
+  #   password: programos-slaptazodis
+  #   properties:
+  #     mail.smtp.auth: true
+  #     mail.smtp.starttls.enable: true
 
 server:
   port: 8080

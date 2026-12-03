@@ -28,7 +28,8 @@ export default function RegistracijosForma() {
   async function pateikti(d: Laukai) {
     try {
       await api.post('/auth/registracija', d)
-      navigate('/prisijungimas')
+      // Toliau – paskyros autentifikavimas el. pašto kodu
+      navigate('/autentifikavimas')
     } catch {
       setKlaida('Toks prisijungimo vardas arba el. paštas jau naudojamas')
     }

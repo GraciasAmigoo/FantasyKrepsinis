@@ -2,6 +2,7 @@ package lt.ktu.fantasy.vartotojas;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -14,6 +15,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.Serializable;
 import java.security.Principal;
 
 @RestController
@@ -34,9 +36,9 @@ public class AuthController {
         this.authenticationManager = authenticationManager;
     }
 
-    // Ką frontend siunčia ir gauna
+    // Ką frontend siunčia ir gauna (RegistracijaRequest laikomas sesijoje, todėl Serializable)
     record RegistracijaRequest(String vardas, String pavarde, String elPastas, String telNr,
-                               String prisijungimoVardas, String slaptazodis) {}
+                               String prisijungimoVardas, String slaptazodis) implements Serializable {}
 
     record PrisijungimasRequest(String prisijungimoVardas, String slaptazodis) {}
 
@@ -47,20 +49,16 @@ public class AuthController {
             vartotojoRole.nustatyti(v));
     }
 
+    // Registracija. Vartotojas į DB dar neįrašomas: duomenys palaukia sesijoje, kol bus patvirtintas
+    // el. pašto kodas (žr. AutentifikacijosValdiklis – paskyros autentifikavimas)
     @PostMapping("/registracija")
-    public ResponseEntity<?> registruotis(@RequestBody RegistracijaRequest r) {
+    public ResponseEntity<?> registruotis(@RequestBody RegistracijaRequest r, HttpSession session) {
         if (vartotojai.existsByPrisijungimoVardas(r.prisijungimoVardas()) || vartotojai.existsByElPastas(r.elPastas())) {
             return ResponseEntity.badRequest().body("Toks prisijungimo vardas arba el. paštas jau naudojamas");
         }
-        Vartotojas v = new Vartotojas();
-        v.setVardas(r.vardas());
-        v.setPavarde(r.pavarde());
-        v.setElPastas(r.elPastas());
-        v.setTelNr(r.telNr());
-        v.setPrisijungimoVardas(r.prisijungimoVardas());
-        v.setSlaptazodis(passwordEncoder.encode(r.slaptazodis()));
-        vartotojai.save(v);
-        return ResponseEntity.ok(dto(v));
+        session.setAttribute("registracija", new RegistracijaRequest(r.vardas(), r.pavarde(), r.elPastas(), r.telNr(),
+            r.prisijungimoVardas(), passwordEncoder.encode(r.slaptazodis())));
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/prisijungimas")

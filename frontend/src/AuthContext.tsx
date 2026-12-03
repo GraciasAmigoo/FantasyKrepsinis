@@ -6,6 +6,7 @@ type Auth = {
   vartotojas: Vartotojas | null
   prisijungti: (prisijungimoVardas: string, slaptazodis: string) => Promise<void>
   atsijungti: () => Promise<void>
+  atnaujinti: () => Promise<void>
 }
 
 const AuthContext = createContext<Auth>(null!)
@@ -14,13 +15,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [vartotojas, setVartotojas] = useState<Vartotojas | null>(null)
   const [kraunasi, setKraunasi] = useState(true)
 
-  // Atidarius puslapį paklausiam backend, ar jau esam prisijungę
+  // Paklausiam backend, kas prisijungęs (atidarius puslapį ir patvirtinus paskyros kodą)
+  async function atnaujinti() {
+    try {
+      const res = await api.get('/auth/as')
+      setVartotojas(res.data)
+    } catch {
+      setVartotojas(null)
+    }
+  }
+
   useEffect(() => {
-    api
-      .get('/auth/as')
-      .then((res) => setVartotojas(res.data))
-      .catch(() => setVartotojas(null))
-      .finally(() => setKraunasi(false))
+    atnaujinti().finally(() => setKraunasi(false))
   }, [])
 
   async function prisijungti(prisijungimoVardas: string, slaptazodis: string) {
@@ -35,7 +41,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   if (kraunasi) return null
 
-  return <AuthContext.Provider value={{ vartotojas, prisijungti, atsijungti }}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={{ vartotojas, prisijungti, atsijungti, atnaujinti }}>{children}</AuthContext.Provider>
+  )
 }
 
 export function useAuth() {
