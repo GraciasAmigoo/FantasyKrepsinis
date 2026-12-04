@@ -10,6 +10,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+import lt.ktu.fantasy.vartotojas.Vartotojas;
+import lt.ktu.fantasy.vartotojas.VartotojasRepository;
+import java.security.Principal;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,12 +27,17 @@ public class LygaController {
     private final VirtualiKomandaRepository komandos;
     private final KomandosZaidejasRepository komandosZaidejai;
 
+    @Autowired
+    private VartotojasRepository vartotojai;
+
+
     public LygaController(LygaRepository lygos, VirtualiKomandaRepository komandos,
                           KomandosZaidejasRepository komandosZaidejai) {
         this.lygos = lygos;
         this.komandos = komandos;
         this.komandosZaidejai = komandosZaidejai;
     }
+    record ManoLygaDto(Integer id, String pavadinimas) {}
 
     record LygaDto(Integer id, String pavadinimas, String tipas, Integer maksimalusKomanduSkaicius, LocalDate sukurimoData) {}
 
@@ -61,5 +70,27 @@ public class LygaController {
         return ResponseEntity.ok(new LygosLangoDto(l.getId(), l.getPavadinimas(), l.getTipas(),
             l.getMaksimalusKomanduSkaicius(), l.getKeitimuBusena(), l.getSaukimoBusena(), l.getSukurimoData(),
             lygosKomandos));
+    }
+
+    @GetMapping("/mano")
+    public ResponseEntity<?> manoLygos(Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        Vartotojas vartotojas = vartotojai
+                .findByPrisijungimoVardas(principal.getName())
+                .orElse(null);
+
+        if (vartotojas == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        List<ManoLygaDto> manoLygos = lygos
+                .findByDalyviaiId(vartotojas.getId())                .stream()
+                .map(l -> new ManoLygaDto(l.getId(), l.getPavadinimas()))
+                .toList();
+
+        return ResponseEntity.ok(manoLygos);
     }
 }

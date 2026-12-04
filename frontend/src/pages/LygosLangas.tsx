@@ -1,6 +1,16 @@
+
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { Alert, Button, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Link, useParams, useNavigate } from 'react-router-dom'
+import {
+  Alert,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Typography
+} from '@mui/material'
 import { api, klaidosTekstas, tekstas } from '../api'
 import { useAuth } from '../AuthContext'
 
@@ -21,41 +31,75 @@ type Lyga = {
   }[]
 }
 
-// Lygos langas: lygos informacija ir jos komandos (iš čia atidaroma Komandos redagavimo forma)
 export default function LygosLangas() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const { vartotojas } = useAuth()
+
   const [lyga, setLyga] = useState<Lyga | null>(null)
   const [klaida, setKlaida] = useState('')
+  const [kraunasi, setKraunasi] = useState(true)
 
   useEffect(() => {
-    api
-      .get(`/lygos/${id}`)
-      .then((res) => setLyga(res.data))
-      .catch((e) => setKlaida(klaidosTekstas(e)))
+    async function gautiLyga() {
+      try {
+        setKraunasi(true)
+        setKlaida('')
+
+        const res = await api.get(`/lygos/${id}`)
+        setLyga(res.data)
+      } catch (e) {
+        setKlaida(klaidosTekstas(e))
+      } finally {
+        setKraunasi(false)
+      }
+    }
+
+    gautiLyga()
   }, [id])
 
+  if (kraunasi) return <Typography>Kraunama...</Typography>
   if (klaida) return <Alert severity="error">{klaida}</Alert>
-  if (!lyga) return null
+  if (!lyga) return <Alert severity="info">Lyga nerasta.</Alert>
 
-  const galiRedaguoti = vartotojas?.role === 'ADMINISTRATORIUS' || vartotojas?.role === 'LYGOS_ADMINISTRATORIUS'
+  const galiRedaguoti =
+    vartotojas?.role === 'ADMINISTRATORIUS' ||
+    vartotojas?.role === 'LYGOS_ADMINISTRATORIUS'
 
   return (
     <>
+      <Button
+        variant="outlined"
+        sx={{ mb: 2 }}
+        onClick={() => navigate(-1)}
+      >
+        Grįžti atgal
+      </Button>
+
       <Typography variant="h5">{lyga.pavadinimas}</Typography>
+
       <Typography sx={{ mt: 1 }}>
-        Tipas: {tekstas(lyga.tipas)} · Komandų: {lyga.komandos.length} / {lyga.maksimalusKomanduSkaicius} · Keitimų
-        langas: {tekstas(lyga.keitimuBusena)} · Šaukimas: {tekstas(lyga.saukimoBusena)} · Sukurta: {lyga.sukurimoData}
+        Tipas: {tekstas(lyga.tipas)} · Komandų: {lyga.komandos.length} /{' '}
+        {lyga.maksimalusKomanduSkaicius} · Keitimų langas:{' '}
+        {tekstas(lyga.keitimuBusena)} · Šaukimas:{' '}
+        {tekstas(lyga.saukimoBusena)} · Sukurta: {lyga.sukurimoData}
       </Typography>
+
       {galiRedaguoti && (
-        <Button variant="outlined" component={Link} to={`/lygos/${lyga.id}/redagavimas`} sx={{ mt: 2 }}>
+        <Button
+          variant="outlined"
+          component={Link}
+          to={`/lygos/${lyga.id}/redagavimas`}
+          sx={{ mt: 2 }}
+        >
           Redaguoti lygą
         </Button>
       )}
 
-      <Typography variant="h6" sx={{ mt: 3 }}>
+      <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>
         Komandos
       </Typography>
+
       <Table size="small">
         <TableHead>
           <TableRow>
@@ -63,26 +107,43 @@ export default function LygosLangas() {
             <TableCell>Komanda</TableCell>
             <TableCell>Žaidėjų</TableCell>
             <TableCell>Taškai</TableCell>
-            <TableCell>Veiksmai</TableCell>
+            <TableCell>Peržiūra</TableCell>
           </TableRow>
         </TableHead>
+
         <TableBody>
-          {lyga.komandos.map((k) => (
-            <TableRow key={k.id}>
+          {lyga.komandos.map(k => (
+            <TableRow
+              key={k.id}
+              hover
+              sx={{ cursor: 'pointer' }}
+              onClick={() => navigate(`/komandos/${k.id}`)}
+            >
               <TableCell>{k.vieta ?? '—'}</TableCell>
               <TableCell>{k.pavadinimas}</TableCell>
               <TableCell>{k.zaidejuSkaicius}</TableCell>
               <TableCell>{k.virtualiuTaskuSuma ?? 0}</TableCell>
               <TableCell>
-                <Button size="small" component={Link} to={`/komandos/${k.id}/redagavimas`}>
-                  Redaguoti sudėtį
+                <Button
+                  size="small"
+                  onClick={e => {
+                    e.stopPropagation()
+                    navigate(`/komandos/${k.id}`)
+                  }}
+                >
+                  Peržiūrėti komandą
                 </Button>
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      {lyga.komandos.length === 0 && <Typography sx={{ mt: 2 }}>Lygoje dar nėra komandų.</Typography>}
+
+      {lyga.komandos.length === 0 && (
+        <Typography sx={{ mt: 2 }}>
+          Lygoje dar nėra komandų.
+        </Typography>
+      )}
     </>
   )
 }

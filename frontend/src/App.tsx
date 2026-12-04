@@ -1,9 +1,23 @@
+
 import { Routes, Route, Link, useNavigate } from 'react-router-dom'
-import { AppBar, Toolbar, Typography, Button, Container } from '@mui/material'
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Button,
+  Container,
+  FormControl,
+  Select,
+  MenuItem
+} from '@mui/material'
 import { useAuth } from './AuthContext'
+import { useEffect, useState } from 'react'
+import { api } from './api'
+
 import PagrindinisLangas from './pages/PagrindinisLangas'
 import PrisijungimoForma from './pages/PrisijungimoForma'
 import RegistracijosForma from './pages/RegistracijosForma'
+
 // Dovydo R. dalis
 import PaskyrosAutentifikavimoLangas from './pages/PaskyrosAutentifikavimoLangas'
 import KodoIvedimoLangas from './pages/KodoIvedimoLangas'
@@ -15,13 +29,54 @@ import KomandosRedagavimoForma from './pages/KomandosRedagavimoForma'
 import ZaidejoProfilioLangas from './pages/ZaidejoProfilioLangas'
 import NaudotojuSarasoLangas from './pages/NaudotojuSarasoLangas'
 import RoliuPriskyrimoForma from './pages/RoliuPriskyrimoForma'
+import KomandosPerziurosLangas from './pages/KomandosPerziurosLangas'
+
+import PokalbiuLangas from './pages/PokalbiuLangas'
+import NaujoPokalbioLangas from './pages/NaujoPokalbioLangas'
+import PokalbioLangas from './pages/PokalbioLangas'
+import LygosKomandosLangas from './pages/LygosKomandosLangas'
+
+type Lyga = {
+  id: number
+  pavadinimas: string
+}
 
 export default function App() {
   const { vartotojas, atsijungti } = useAuth()
   const navigate = useNavigate()
 
+  const [manoLygos, setManoLygos] = useState<Lyga[]>([])
+  const [pasirinktaLyga, setPasirinktaLyga] = useState<number | ''>('')
+
+  // Šias funkcijas matys tik paprasti naudotojai ir lygų administratoriai
+  const galiMatytiLygas =
+    vartotojas?.role === 'IS_NAUDOTOJAS' ||
+    vartotojas?.role === 'LYGOS_ADMINISTRATORIUS'
+
+  useEffect(() => {
+    if (!vartotojas || !galiMatytiLygas) {
+      setManoLygos([])
+      setPasirinktaLyga('')
+      return
+    }
+
+    api.get('/lygos/mano')
+      .then(res => {
+        const lygos: Lyga[] = res.data
+        setManoLygos(lygos)
+        setPasirinktaLyga(lygos.length > 0 ? lygos[0].id : '')
+      })
+      .catch(error => {
+        console.error('Nepavyko gauti vartotojo lygų:', error)
+        setManoLygos([])
+        setPasirinktaLyga('')
+      })
+  }, [vartotojas, galiMatytiLygas])
+
   async function paspaustaAtsijungti() {
     await atsijungti()
+    setManoLygos([])
+    setPasirinktaLyga('')
     navigate('/')
   }
 
@@ -33,23 +88,107 @@ export default function App() {
             variant="h6"
             component={Link}
             to="/"
-            sx={{ flexGrow: 1, color: 'inherit', textDecoration: 'none' }}
+            sx={{
+              flexGrow: 1,
+              color: 'inherit',
+              textDecoration: 'none'
+            }}
           >
             Fantasy krepšinis
           </Typography>
+
           {vartotojas ? (
             <>
-              <Typography sx={{ mr: 2 }}>{vartotojas.prisijungimoVardas}</Typography>
-              <Button color="inherit" onClick={paspaustaAtsijungti}>
+              {galiMatytiLygas && (
+                <>
+                  <Button
+                    color="inherit"
+                    component={Link}
+                    to="/pokalbiai"
+                  >
+                    Pokalbiai
+                  </Button>
+
+                  {manoLygos.length === 0 ? (
+                    <Button
+                      color="inherit"
+                      component={Link}
+                      to="/lygos"
+                    >
+                      Prisijunkite prie lygos
+                    </Button>
+                  ) : (
+                    <FormControl
+                      size="small"
+                      sx={{
+                        minWidth: 150,
+                        mx: 1,
+                        '& .MuiOutlinedInput-root': {
+                          color: 'white',
+                          '& fieldset': { borderColor: 'white' },
+                          '&:hover fieldset': { borderColor: 'white' }
+                        },
+                        '& .MuiSvgIcon-root': { color: 'white' }
+                      }}
+                    >
+                      <Select
+                        value={pasirinktaLyga}
+                        onChange={e => {
+                          const lygosId = Number(e.target.value)
+                          setPasirinktaLyga(lygosId)
+                          navigate(`/lygos/${lygosId}/komandos`)
+                        }}
+                      >
+                        {manoLygos.map(lyga => (
+                          <MenuItem key={lyga.id} value={lyga.id}>
+                            {lyga.pavadinimas}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+
+                  <Button
+                    color="inherit"
+                    onClick={() => {
+                      if (pasirinktaLyga !== '') {
+                        navigate(`/lygos/${pasirinktaLyga}/komandos`)
+                      } else {
+                        navigate('/lygos')
+                      }
+                    }}
+                  >
+                    Lygos komandos
+                  </Button>
+                </>
+              )}
+
+              <Typography sx={{ mx: 2 }}>
+                {vartotojas.prisijungimoVardas}
+              </Typography>
+
+              <Button
+                color="inherit"
+                onClick={paspaustaAtsijungti}
+              >
                 Atsijungti
               </Button>
             </>
           ) : (
             <>
-              <Button color="inherit" component={Link} to="/prisijungimas">
+              <Button
+                color="inherit"
+                component={Link}
+                to="/prisijungimas"
+              >
                 Prisijungti
               </Button>
-              <Button color="inherit" component={Link} to="/registracija">
+
+              <Button
+                color="inherit"
+                component={Link}
+                to="/registracija"
+              >
                 Registruotis
               </Button>
             </>
@@ -58,11 +197,11 @@ export default function App() {
       </AppBar>
 
       <Container sx={{ mt: 4 }}>
-        {/* Naujus langus pridėkite čia: <Route path="/..." element={<JusuLangas />} /> */}
         <Routes>
           <Route path="/" element={<PagrindinisLangas />} />
           <Route path="/prisijungimas" element={<PrisijungimoForma />} />
           <Route path="/registracija" element={<RegistracijosForma />} />
+
           {/* Dovydo R. dalis */}
           <Route path="/autentifikavimas" element={<PaskyrosAutentifikavimoLangas />} />
           <Route path="/kodas" element={<KodoIvedimoLangas />} />
@@ -74,6 +213,15 @@ export default function App() {
           <Route path="/zaidejai/:id" element={<ZaidejoProfilioLangas />} />
           <Route path="/naudotojai" element={<NaudotojuSarasoLangas />} />
           <Route path="/naudotojai/:id/role" element={<RoliuPriskyrimoForma />} />
+
+          {/* Pokalbiai */}
+          <Route path="/pokalbiai" element={<PokalbiuLangas />} />
+          <Route path="/pokalbiai/naujas" element={<NaujoPokalbioLangas />} />
+          <Route path="/pokalbiai/:id" element={<PokalbioLangas />} />
+
+          {/* Lygos komandos */}
+          <Route path="/lygos/:id/komandos" element={<LygosKomandosLangas />} />
+          <Route path="/komandos/:id" element={<KomandosPerziurosLangas />} />
         </Routes>
       </Container>
     </>
