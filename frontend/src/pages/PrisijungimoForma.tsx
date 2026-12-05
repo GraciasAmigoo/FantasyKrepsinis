@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Alert, Box, Button, TextField, Typography } from '@mui/material'
 import { useAuth } from '../AuthContext'
+import GoogleMygtukas from './GoogleMygtukas'
 
 // Formos laukai ir jų taisyklės
 const schema = z.object({
@@ -16,6 +17,9 @@ type Laukai = z.infer<typeof schema>
 export default function PrisijungimoForma() {
   const { prisijungti } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Pranešimas po sėkmingos registracijos (perduodamas iš registracijos formos)
+  const pranesimas = (location.state as { pranesimas?: string } | null)?.pranesimas
   const [klaida, setKlaida] = useState('')
   const {
     register,
@@ -37,6 +41,7 @@ export default function PrisijungimoForma() {
       <Typography variant="h5" sx={{ mb: 2 }}>
         Prisijungimas
       </Typography>
+      {pranesimas && <Alert severity="success">{pranesimas}</Alert>}
       {klaida && <Alert severity="error">{klaida}</Alert>}
       <TextField
         label="Prisijungimo vardas"
@@ -58,6 +63,7 @@ export default function PrisijungimoForma() {
       <Button type="submit" variant="contained" sx={{ mt: 2 }}>
         Prisijungti
       </Button>
+      <GoogleMygtukas />
     </Box>
   )
 }

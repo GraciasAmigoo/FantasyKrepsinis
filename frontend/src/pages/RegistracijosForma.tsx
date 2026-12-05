@@ -4,18 +4,19 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Alert, Box, Button, TextField, Typography } from '@mui/material'
-import { api } from '../api'
+import { api, klaidosTekstas } from '../api'
 
 const schema = z.object({
-  vardas: z.string().min(1, 'Įveskite vardą'),
-  pavarde: z.string().min(1, 'Įveskite pavardę'),
-  elPastas: z.string().email('Neteisingas el. paštas'),
+  vardas: z.string().trim().min(1, 'Įveskite vardą'),
+  pavarde: z.string().trim().min(1, 'Įveskite pavardę'),
+  elPastas: z.string().trim().email('Neteisingas el. paštas'),
   telNr: z.string(),
-  prisijungimoVardas: z.string().min(3, 'Bent 3 simboliai'),
-  slaptazodis: z.string().min(6, 'Bent 6 simboliai'),
+  prisijungimoVardas: z.string().trim().min(3, 'Bent 3 simboliai'),
+  slaptazodis: z.string().min(8, 'Bent 8 simboliai'),
 })
 type Laukai = z.infer<typeof schema>
 
+// PA „Registruotis“: 1-3 užpildoma ir pateikiama forma, 6 pranešimas apie sėkmę, 7 nukreipimas į prisijungimo langą
 export default function RegistracijosForma() {
   const navigate = useNavigate()
   const [klaida, setKlaida] = useState('')
@@ -28,10 +29,11 @@ export default function RegistracijosForma() {
   async function pateikti(d: Laukai) {
     try {
       await api.post('/auth/registracija', d)
-      // Toliau – paskyros autentifikavimas el. pašto kodu
-      navigate('/autentifikavimas')
-    } catch {
-      setKlaida('Toks prisijungimo vardas arba el. paštas jau naudojamas')
+      // Registracija sėkminga – nukreipiama į prisijungimo langą su pranešimu
+      navigate('/prisijungimas', { state: { pranesimas: 'Registracija sėkminga. Dabar galite prisijungti.' } })
+    } catch (e) {
+      // Klaidos pranešimas: neteisingi duomenys arba toks el. paštas jau panaudotas
+      setKlaida(klaidosTekstas(e))
     }
   }
 
