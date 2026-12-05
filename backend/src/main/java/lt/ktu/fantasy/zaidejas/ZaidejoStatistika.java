@@ -26,6 +26,9 @@ public class ZaidejoStatistika {
     private Integer prazangos;
     private LocalDate rungtyniuData;
 
+    // Rungtynių id statistikos API (API-NBA), kad tų pačių rungtynių neįrašytume du kartus
+    private Integer isorinisRungtyniuId;
+
     // ryšys "surenka"
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_Zaidejasid_Zaidejas")
