@@ -1,4 +1,3 @@
-
 import { Routes, Route, Link, useNavigate } from 'react-router-dom'
 import {
   AppBar,
@@ -8,10 +7,14 @@ import {
   Container,
   FormControl,
   Select,
-  MenuItem
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material'
 import { useAuth } from './AuthContext'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
 
 import PagrindinisLangas from './pages/PagrindinisLangas'
@@ -39,9 +42,21 @@ import LygosKomandosLangas from './pages/LygosKomandosLangas'
 import MainuLangas from './pages/MainuLangas'
 import MainuPasiulymoForma from './pages/MainuPasiulymoForma'
 
+import BlokavimoPuslapis from './pages/BlokavimoPuslapis'
+
 type Lyga = {
   id: number
   pavadinimas: string
+}
+
+type Bausmes = {
+  blokas: {
+    pranesimas: string
+    pabaiga: string | null
+    liekaMinuciu: number | null
+    neterminuotai: boolean
+  } | null
+  ispejimai: { id: number; pranesimas: string; data: string }[]
 }
 
 export default function App() {
@@ -50,6 +65,7 @@ export default function App() {
 
   const [manoLygos, setManoLygos] = useState<Lyga[]>([])
   const [pasirinktaLyga, setPasirinktaLyga] = useState<number | ''>('')
+  const [bausmes, setBausmes] = useState<Bausmes>({ blokas: null, ispejimai: [] })
 
   // Šias funkcijas matys tik paprasti naudotojai ir lygų administratoriai
   const galiMatytiLygas =
@@ -76,15 +92,90 @@ export default function App() {
       })
   }, [vartotojas, galiMatytiLygas])
 
+  // Įspėjimai ir blokavimas
+  const uzkrautiBausmes = useCallback(() => {
+    api.get('/bausmes/mano')
+      .then(res => setBausmes(res.data))
+      .catch(() => { /* ignoruojame */ })
+  }, [])
+
+  useEffect(() => {
+    if (!vartotojas) {
+      setBausmes({ blokas: null, ispejimai: [] })
+      return
+    }
+
+    uzkrautiBausmes()                                       // iškart prisijungus
+    const laikmatis = setInterval(uzkrautiBausmes, 30000)   // kas 30 s
+    const klausytojas = () => uzkrautiBausmes()             // kai backend atmeta užklausą dėl blokavimo
+    window.addEventListener('uzblokuotas', klausytojas)
+
+    return () => {
+      clearInterval(laikmatis)
+      window.removeEventListener('uzblokuotas', klausytojas)
+    }
+  }, [vartotojas, uzkrautiBausmes])
+
+  async function supratau() {
+    const pirmas = bausmes.ispejimai[0]
+    if (!pirmas) return
+    try {
+      await api.post(`/bausmes/${pirmas.id}/perziureta`)
+    } catch {
+      /* ignoruojame */
+    }
+    setBausmes(b => ({ ...b, ispejimai: b.ispejimai.slice(1) }))
+  }
+
   async function paspaustaAtsijungti() {
     await atsijungti()
     setManoLygos([])
     setPasirinktaLyga('')
+    setBausmes({ blokas: null, ispejimai: [] })
     navigate('/')
+  }
+
+  // Užblokuotas naudotojas mato tik pranešimą ir gali atsijungti
+  if (vartotojas && bausmes.blokas) {
+    return (
+      <>
+        <AppBar position="static">
+          <Toolbar>
+            <Typography variant="h6" sx={{ flexGrow: 1 }}>
+              Fantasy krepšinis
+            </Typography>
+            <Typography sx={{ mx: 2 }}>
+              {vartotojas.prisijungimoVardas}
+            </Typography>
+            <Button color="inherit" onClick={paspaustaAtsijungti}>
+              Atsijungti
+            </Button>
+          </Toolbar>
+        </AppBar>
+        <Container sx={{ mt: 4 }}>
+          <BlokavimoPuslapis blokas={bausmes.blokas} />
+        </Container>
+      </>
+    )
   }
 
   return (
     <>
+      {/* Administratoriaus įspėjimas */}
+      <Dialog open={bausmes.ispejimai.length > 0}>
+        <DialogTitle>Administratoriaus įspėjimas</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ whiteSpace: 'pre-wrap' }}>
+            {bausmes.ispejimai[0]?.pranesimas}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="contained" onClick={supratau}>
+            Supratau
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       <AppBar position="static">
         <Toolbar>
           <Typography
@@ -241,6 +332,7 @@ export default function App() {
           {/* Mainai */}
           <Route path="/lygos/:id/mainai" element={<MainuLangas />} />
           <Route path="/lygos/:id/mainai/nauji" element={<MainuPasiulymoForma />} />
+
         </Routes>
       </Container>
     </>
