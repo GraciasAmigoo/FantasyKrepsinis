@@ -54,3 +54,18 @@ export function tekstas(reiksme: string | null | undefined) {
   if (reiksme == null) return '—'
   return TEKSTAI[reiksme] ?? reiksme
 }
+
+// Kai backend grąžina "paskyra užblokuota", pranešame App komponentui
+api.interceptors.response.use(
+  r => r,
+  error => {
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 403 &&
+      (error.response.data as any)?.kodas === 'UZBLOKUOTAS'
+    ) {
+      window.dispatchEvent(new Event('uzblokuotas'))
+    }
+    return Promise.reject(error)
+  }
+)
