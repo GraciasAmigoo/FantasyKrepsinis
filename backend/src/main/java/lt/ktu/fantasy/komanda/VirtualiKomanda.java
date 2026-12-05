@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lt.ktu.fantasy.lyga.Lyga;
+import lt.ktu.fantasy.vartotojas.Vartotojas;
 
 // Lentelė virtuali_komanda: fantasy komanda lygoje
 @Entity
@@ -25,4 +26,8 @@ public class VirtualiKomanda {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_Lygaid_Lyga")
     private Lyga lyga;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_Vartotojasid_Vartotojas")
+    private Vartotojas savininkas;
 }
