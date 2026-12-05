@@ -17,4 +17,7 @@ public class RealiKomanda {
 
     private String pavadinimas;
     private String miestas;
+
+    // Komandos id statistikos API (API-NBA); išgalvotoms testinėms komandoms – null
+    private Integer isorinisId;
 }

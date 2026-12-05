@@ -23,6 +23,9 @@ public class Zaidejas {
     private Float virtualiuTaskuVidurkis;
     private Integer marskineliuNumeris;
 
+    // Žaidėjo id statistikos API (API-NBA); išgalvotiems testiniams žaidėjams – null
+    private Integer isorinisId;
+
     @Convert(converter = Pozicija.Konverteris.class)
     private Pozicija pozicija;
 

@@ -39,6 +39,9 @@ import LygosKomandosLangas from './pages/LygosKomandosLangas'
 import MainuLangas from './pages/MainuLangas'
 import MainuPasiulymoForma from './pages/MainuPasiulymoForma'
 
+// Martyno G. dalis
+import StatistikosValdymoLangas from './pages/StatistikosValdymoLangas'
+
 type Lyga = {
   id: number
   pavadinimas: string
@@ -178,6 +181,13 @@ export default function App() {
                 </>
               )}
 
+              {/* Martyno G. dalis: administratoriaus statistikos valdymas */}
+              {vartotojas.role === 'ADMINISTRATORIUS' && (
+                <Button color="inherit" component={Link} to="/statistika">
+                  Statistika
+                </Button>
+              )}
+
               <Typography sx={{ mx: 2 }}>
                 {vartotojas.prisijungimoVardas}
               </Typography>
@@ -241,6 +251,9 @@ export default function App() {
           {/* Mainai */}
           <Route path="/lygos/:id/mainai" element={<MainuLangas />} />
           <Route path="/lygos/:id/mainai/nauji" element={<MainuPasiulymoForma />} />
+
+          {/* Martyno G. dalis */}
+          <Route path="/statistika" element={<StatistikosValdymoLangas />} />
         </Routes>
       </Container>
     </>
