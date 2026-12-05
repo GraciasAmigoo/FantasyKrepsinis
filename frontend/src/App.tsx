@@ -36,6 +36,9 @@ import NaujoPokalbioLangas from './pages/NaujoPokalbioLangas'
 import PokalbioLangas from './pages/PokalbioLangas'
 import LygosKomandosLangas from './pages/LygosKomandosLangas'
 
+import MainuLangas from './pages/MainuLangas'
+import MainuPasiulymoForma from './pages/MainuPasiulymoForma'
+
 type Lyga = {
   id: number
   pavadinimas: string
@@ -160,6 +163,18 @@ export default function App() {
                   >
                     Lygos komandos
                   </Button>
+                  <Button
+                    color="inherit"
+                    onClick={() => {
+                      if (pasirinktaLyga !== '') {
+                        navigate(`/lygos/${pasirinktaLyga}/mainai`)
+                      } else {
+                        navigate('/lygos')
+                      }
+                    }}
+                  >
+                    Mainai
+                  </Button>
                 </>
               )}
 
@@ -222,6 +237,10 @@ export default function App() {
           {/* Lygos komandos */}
           <Route path="/lygos/:id/komandos" element={<LygosKomandosLangas />} />
           <Route path="/komandos/:id" element={<KomandosPerziurosLangas />} />
+
+          {/* Mainai */}
+          <Route path="/lygos/:id/mainai" element={<MainuLangas />} />
+          <Route path="/lygos/:id/mainai/nauji" element={<MainuPasiulymoForma />} />
         </Routes>
       </Container>
     </>
