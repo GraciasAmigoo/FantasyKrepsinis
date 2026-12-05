@@ -46,6 +46,7 @@ import BlokavimoPuslapis from './pages/BlokavimoPuslapis'
 
 // Martyno G. dalis
 import StatistikosValdymoLangas from './pages/StatistikosValdymoLangas'
+import ZaidejuReitinguLangas from './pages/ZaidejuReitinguLangas'
 
 type Lyga = {
   id: number
@@ -272,6 +273,11 @@ export default function App() {
                 </>
               )}
 
+              {/* Martyno G. dalis: žaidėjų reitingai (visiems prisijungusiems) */}
+              <Button color="inherit" component={Link} to="/reitingai/zaidejai">
+                Žaidėjų reitingai
+              </Button>
+
               {/* Martyno G. dalis: administratoriaus statistikos valdymas */}
               {vartotojas.role === 'ADMINISTRATORIUS' && (
                 <Button color="inherit" component={Link} to="/statistika">
@@ -345,6 +351,7 @@ export default function App() {
 
           {/* Martyno G. dalis */}
           <Route path="/statistika" element={<StatistikosValdymoLangas />} />
+          <Route path="/reitingai/zaidejai" element={<ZaidejuReitinguLangas />} />
         </Routes>
       </Container>
     </>
