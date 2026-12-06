@@ -94,5 +94,18 @@ public class ZinuciuValdiklis {
 
         return ResponseEntity.ok().build();
     }
+    // NEPERSKAITYTŲ ŽINUČIŲ SKAIČIUS
+    @GetMapping("/neperskaitytos")
+    public ResponseEntity<?> neperskaitytos(Principal principal) {
+
+        if (principal == null) {
+            return ResponseEntity.status(401).body("Reikia prisijungti");
+        }
+
+        return ResponseEntity.ok(java.util.Map.of(
+                "kiekis",
+                pokalbiuService.gautiNeperskaitytuSkaiciu(principal.getName())
+        ));
+    }
 
 }

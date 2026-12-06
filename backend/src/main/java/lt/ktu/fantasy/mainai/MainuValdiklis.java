@@ -279,4 +279,17 @@ public class MainuValdiklis {
 
         pakeistiBusena(id, PRIIMTAS);
     }
+    // Aktyvūs (pateikti, dar neatsakyti) pasiūlymai, skirti man, pagal lygą
+    @GetMapping("/aktyvus")
+    public Map<String, Integer> aktyvus(Authentication auth) {
+        int me = manoId(auth);
+        Map<String, Integer> rez = new HashMap<>();
+        jdbc.query(
+                "SELECT fk_Lygaid_Lyga AS lyga, COUNT(*) AS kiekis FROM mainai " +
+                        "WHERE fk_Vartotojasid_Vartotojas = ? AND Busena = ? " +
+                        "GROUP BY fk_Lygaid_Lyga",
+                rs -> { rez.put(String.valueOf(rs.getInt("lyga")), rs.getInt("kiekis")); },
+                me, PATEIKTAS);
+        return rez;
+    }
 }

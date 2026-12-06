@@ -2,8 +2,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  Badge,
   Box,
   Button,
+  Chip,
   List,
   ListItemButton,
   ListItemText,
@@ -18,12 +20,15 @@ type Pokalbis = {
   pavadinimas: string
   paskutineZinute?: string
   paskutinesZinutesData?: string
+  neperskaitytos: number
 }
 
 export default function PokalbiuLangas() {
   const [pokalbiai, setPokalbiai] = useState<Pokalbis[]>([])
   const [kraunama, setKraunama] = useState(true)
   const [klaida, setKlaida] = useState('')
+  const aktyvuPokalbiu = pokalbiai.length
+  const neperskaitytuViso = pokalbiai.reduce((s, p) => s + p.neperskaitytos, 0)
 
   useEffect(() => {
     api
@@ -52,6 +57,19 @@ export default function PokalbiuLangas() {
           mb: 3,
         }}
       >
+              {!kraunama && !klaida && (
+        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+          <Chip label={`Aktyvūs pokalbiai: ${aktyvuPokalbiu}`} />
+          <Chip
+            color={neperskaitytuViso > 0 ? 'error' : 'default'}
+            label={
+              neperskaitytuViso > 0
+                ? `Neperskaitytos žinutės: ${neperskaitytuViso}`
+                : 'Neperskaitytų žinučių nėra'
+            }
+          />
+        </Box>
+      )}
         <Typography variant="h5">
           Mano pokalbiai
         </Typography>
@@ -88,12 +106,16 @@ export default function PokalbiuLangas() {
               component={Link}
               to={`/pokalbiai/${pokalbis.id}`}
             >
-              <ListItemText
+                            <ListItemText
                 primary={pokalbis.pavadinimas}
-                secondary={
-                  pokalbis.paskutineZinute
-                }
+                secondary={pokalbis.paskutineZinute}
+                primaryTypographyProps={{
+                  fontWeight: pokalbis.neperskaitytos > 0 ? 'bold' : 'normal',
+                }}
               />
+              {pokalbis.neperskaitytos > 0 && (
+                <Badge badgeContent={pokalbis.neperskaitytos} color="error" sx={{ mr: 2 }} />
+              )}
             </ListItemButton>
           ))}
         </List>
