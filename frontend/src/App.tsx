@@ -48,6 +48,7 @@ import BlokavimoPuslapis from './pages/BlokavimoPuslapis'
 // Martyno G. dalis
 import StatistikosValdymoLangas from './pages/StatistikosValdymoLangas'
 import ZaidejuReitinguLangas from './pages/ZaidejuReitinguLangas'
+import TaskuFormulesLangas from './pages/TaskuFormulesLangas'
 
 // Šaukimas (Rokas K.)
 import SaukimoLangas from './pages/SaukimoLangas'
@@ -369,6 +370,7 @@ export default function App() {
           {/* Martyno G. dalis */}
           <Route path="/statistika" element={<StatistikosValdymoLangas />} />
           <Route path="/reitingai/zaidejai" element={<ZaidejuReitinguLangas />} />
+          <Route path="/lygos/:id/formule" element={<TaskuFormulesLangas />} />
 
           {/* Šaukimas */}
           <Route path="/lygos/:id/saukimas" element={<SaukimoLangas />} />

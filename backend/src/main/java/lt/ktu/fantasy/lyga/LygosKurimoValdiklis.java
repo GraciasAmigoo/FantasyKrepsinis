@@ -8,6 +8,7 @@ import lt.ktu.fantasy.vartotojas.Administratorius;
 import lt.ktu.fantasy.vartotojas.AdministratoriusRepository;
 import lt.ktu.fantasy.vartotojas.Vartotojas;
 import lt.ktu.fantasy.vartotojas.VartotojasRepository;
+import lt.ktu.fantasy.zaidejas.TaskuKoeficientai;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,8 +34,9 @@ public class LygosKurimoValdiklis {
         this.vartotojai = vartotojai;
     }
 
-    // Lygos kūrimo formos laukai
-    record LygosKurimas(String pavadinimas, Integer maksimalusKomanduSkaicius, LygosTipas tipas) {}
+    // Lygos kūrimo formos laukai. koeficientai – taškų formulė, nebūtina (be jos – numatytoji)
+    record LygosKurimas(String pavadinimas, Integer maksimalusKomanduSkaicius, LygosTipas tipas,
+                        TaskuKoeficientai koeficientai) {}
 
     @PostMapping("/api/admin/lygos")
     public ResponseEntity<?> sukurti(@RequestBody LygosKurimas r, Principal principal) {
@@ -43,6 +45,10 @@ public class LygosKurimoValdiklis {
             || r.maksimalusKomanduSkaicius() == null || r.maksimalusKomanduSkaicius() < 2
             || r.tipas() == null) {
             return ResponseEntity.badRequest().body("Neteisingi lygos duomenys");
+        }
+        // alt: neteisingi taškų formulės koeficientai
+        if (r.koeficientai() != null && !r.koeficientai().teisingi()) {
+            return ResponseEntity.badRequest().body("Neteisingi koeficientai");
         }
 
         // alt: teisingi duomenys – sukuriama lyga
@@ -58,6 +64,9 @@ public class LygosKurimoValdiklis {
         t.setTaskaiUzKlaida(-1f);
         t.setTaskaiUzBloka(1f);
         t.setTaskaiUzPrazanga(-1f);
+        if (r.koeficientai() != null) {
+            r.koeficientai().pritaikyti(t); // kuriant lygą nustatyta kita formulė
+        }
         taisykles.save(t);
 
         Lyga l = new Lyga();
