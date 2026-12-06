@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Alert, Box, Button, Typography } from '@mui/material'
+import { Alert, Button, Paper, Typography } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
 
 // PA „Autentifikuoti paskyrą“, 1 langas: po registracijos (arba nepatvirtintam vartotojui jungiantis)
@@ -21,7 +21,10 @@ export default function PaskyrosAutentifikavimoLangas() {
   }
 
   return (
-    <Box sx={{ maxWidth: 400 }}>
+    <Paper sx={{ maxWidth: 460, mx: 'auto', mt: 4, p: 4 }}>
+      <Typography variant="overline" color="text.disabled">
+        1 žingsnis iš 2
+      </Typography>
       <Typography variant="h5" sx={{ mb: 2 }}>
         Paskyros patvirtinimas
       </Typography>
@@ -30,7 +33,7 @@ export default function PaskyrosAutentifikavimoLangas() {
           {pranesimas}
         </Alert>
       )}
-      <Typography sx={{ mb: 2 }}>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
         Jūsų paskyra dar nepatvirtinta. Patvirtinimo kodas bus išsiųstas jūsų el. pašto adresu.
       </Typography>
       {klaida && (
@@ -38,9 +41,9 @@ export default function PaskyrosAutentifikavimoLangas() {
           {klaida} <Link to="/prisijungimas">Prisijungti</Link>
         </Alert>
       )}
-      <Button variant="contained" onClick={siustiKoda}>
+      <Button variant="contained" size="large" fullWidth onClick={siustiKoda}>
         Siųsti patvirtinimo kodą
       </Button>
-    </Box>
+    </Paper>
   )
 }

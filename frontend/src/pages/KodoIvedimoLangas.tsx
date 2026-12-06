@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Alert, Box, Button, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
 import { useAuth } from '../AuthContext'
 
@@ -46,9 +46,15 @@ export default function KodoIvedimoLangas() {
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit(patvirtinti)} sx={{ maxWidth: 400 }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>
+    <Paper component="form" onSubmit={handleSubmit(patvirtinti)} sx={{ maxWidth: 460, mx: 'auto', mt: 4, p: 4 }}>
+      <Typography variant="overline" color="text.disabled">
+        2 žingsnis iš 2
+      </Typography>
+      <Typography variant="h5" sx={{ mb: 1 }}>
         Įveskite patvirtinimo kodą
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 2 }}>
+        6 skaitmenų kodas išsiųstas jūsų el. paštu. Jis galioja 10 minučių.
       </Typography>
       {klaida && <Alert severity="error">{klaida}</Alert>}
       {pranesimas && <Alert severity="success">{pranesimas}</Alert>}
@@ -56,16 +62,19 @@ export default function KodoIvedimoLangas() {
         label="Kodas"
         fullWidth
         margin="normal"
+        inputProps={{ inputMode: 'numeric', maxLength: 6, style: { fontSize: 22, letterSpacing: '0.4em' } }}
         {...register('kodas')}
         error={!!errors.kodas}
         helperText={errors.kodas?.message}
       />
-      <Button type="submit" variant="contained" sx={{ mt: 2, mr: 1 }}>
-        Patvirtinti
-      </Button>
-      <Button sx={{ mt: 2 }} onClick={siustiIsNaujo}>
-        Siųsti kodą iš naujo
-      </Button>
-    </Box>
+      <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
+        <Button type="submit" variant="contained" size="large">
+          Patvirtinti
+        </Button>
+        <Button color="inherit" onClick={siustiIsNaujo}>
+          Siųsti kodą iš naujo
+        </Button>
+      </Box>
+    </Paper>
   )
 }

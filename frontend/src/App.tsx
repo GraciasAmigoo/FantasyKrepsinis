@@ -2,6 +2,8 @@ import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   AppBar,
   Badge,
+  Box,
+  InputAdornment,
   Toolbar,
   Typography,
   Button,
@@ -18,6 +20,7 @@ import { useAuth } from './AuthContext'
 import { useLyga } from './LygaContext'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
+import { antrastesSriftas } from './theme'
 
 import PagrindinisLangas from './pages/PagrindinisLangas'
 import PrisijungimoForma from './pages/PrisijungimoForma'
@@ -69,6 +72,21 @@ export default function App() {
   const { manoLygos, pasirinktaLyga, setPasirinktaLyga } = useLyga()
   const navigate = useNavigate()
   const location = useLocation()
+  const kelias = location.pathname
+
+  // Viršutinės juostos mygtukas: aktyvus puslapis pabraukiamas oranžine linija
+  const nav = (aktyvus: boolean) => ({
+    color: aktyvus ? '#fff' : '#b9bdc6',
+    borderRadius: 0,
+    height: 56,
+    px: 1.5,
+    fontSize: 13.5,
+    borderBottom: '2px solid',
+    borderColor: aktyvus ? 'primary.main' : 'transparent',
+    '&:hover': { color: '#fff', backgroundColor: 'transparent' },
+  })
+  // Dešinėje juostos pusėje esantys elementai (lyga, naudotojas) – išdėstomi su CSS „order“
+  const desineje = (eile: number) => ({ order: eile })
 
   const [bausmes, setBausmes] = useState<Bausmes>({ blokas: null, ispejimai: [] })
   const [naujosZinutes, setNaujosZinutes] = useState(0)
@@ -202,30 +220,42 @@ export default function App() {
       </Dialog>
 
       <AppBar position="static">
-        <Toolbar>
-          <Typography
-            variant="h6"
+        <Toolbar sx={{ '&.MuiToolbar-root': { minHeight: 56 } }}>
+          <Box
             component={Link}
             to="/"
             sx={{
-              flexGrow: 1,
-              color: 'inherit',
-              textDecoration: 'none'
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.25,
+              mr: 3,
+              color: '#fff',
+              textDecoration: 'none',
+              fontFamily: antrastesSriftas,
+              fontWeight: 700,
+              fontSize: 22,
+              textTransform: 'uppercase',
+              letterSpacing: '0.02em',
+              whiteSpace: 'nowrap'
             }}
           >
+            <Box component="span" sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: 'primary.main' }} />
             Fantasy krepšinis
-          </Typography>
+          </Box>
+
+          {/* Tarpas: viskas su order >= 1 atsiduria dešinėje */}
+          <Box sx={{ flexGrow: 1, order: 1 }} />
 
           {vartotojas ? (
             <>
               {/* Pokalbiai matomi visoms rolėms, įskaitant administratorių */}
               <Badge
                 badgeContent={naujosZinutes}
-                color="error"
+                color="primary"
                 max={99}
-                sx={{ mr: 2 }}
+                sx={{ mr: 1, '& .MuiBadge-badge': { top: 15, right: 0 } }}
               >
-                <Button color="inherit" component={Link} to="/pokalbiai">
+                <Button color="inherit" component={Link} to="/pokalbiai" sx={nav(kelias.startsWith('/pokalbiai'))}>
                   Pokalbiai
                 </Button>
               </Badge>
@@ -236,6 +266,15 @@ export default function App() {
                       color="inherit"
                       component={Link}
                       to="/lygos"
+                      size="small"
+                      sx={{
+                        ...desineje(2),
+                        color: '#e8e9ec',
+                        border: '1px solid #3a3f4a',
+                        px: 1.5,
+                        mr: 1,
+                        '&:hover': { borderColor: '#5a606c', backgroundColor: 'transparent' }
+                      }}
                     >
                       Prisijunkite prie lygos
                     </Button>
@@ -243,19 +282,38 @@ export default function App() {
                     <FormControl
                       size="small"
                       sx={{
-                        minWidth: 150,
-                        mx: 1,
+                        ...desineje(2),
+                        minWidth: 180,
+                        mr: 2,
                         '& .MuiOutlinedInput-root': {
-                          color: 'white',
-                          '& fieldset': { borderColor: 'white' },
-                          '&:hover fieldset': { borderColor: 'white' }
+                          color: '#e8e9ec',
+                          backgroundColor: 'transparent',
+                          fontSize: 13.5,
+                          '& fieldset': { borderColor: '#3a3f4a' },
+                          '&:hover fieldset': { borderColor: '#5a606c' },
+                          '&.Mui-focused fieldset': { borderColor: '#8a8f99', borderWidth: 1 }
                         },
-                        '& .MuiSvgIcon-root': { color: 'white' }
+                        '& .MuiSvgIcon-root': { color: '#8a8f99' }
                       }}
                     >
                       <Select
                         value={pasirinktaLyga}
                         onChange={e => setPasirinktaLyga(Number(e.target.value))}
+                        startAdornment={
+                          <InputAdornment
+                            position="start"
+                            sx={{
+                              '& .MuiTypography-root': {
+                                color: '#8a8f99',
+                                fontSize: 11,
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.06em'
+                              }
+                            }}
+                          >
+                            Lyga
+                          </InputAdornment>
+                        }
                       >
                         {manoLygos.map(lyga => {
                           const nauji = mainaiPagalLyga[String(lyga.id)] ?? 0
@@ -273,6 +331,7 @@ export default function App() {
 
                     <Button
                       color="inherit"
+                      sx={nav(kelias.includes('/mainai'))}
                       onClick={() => {
                         if (pasirinktaLyga !== '') {
                           navigate(`/lygos/${pasirinktaLyga}/mainai`)
@@ -286,6 +345,7 @@ export default function App() {
 
                   <Button
                     color="inherit"
+                    sx={nav(kelias.endsWith('/saukimas'))}
                     onClick={() => {
                       if (pasirinktaLyga !== '') {
                         navigate(`/lygos/${pasirinktaLyga}/saukimas`)
@@ -301,29 +361,46 @@ export default function App() {
 
               {/* Martyno G. dalis: komandų ir žaidėjų reitingai */}
               {vartotojas.role !== 'ADMINISTRATORIUS' && (
-                <Button color="inherit" component={Link} to="/reitingai/komandos">
+                <Button color="inherit" component={Link} to="/reitingai/komandos" sx={nav(kelias === '/reitingai/komandos')}>
                   Komandų reitingai
                 </Button>
               )}
 
-              <Button color="inherit" component={Link} to="/reitingai/zaidejai">
+              <Button color="inherit" component={Link} to="/reitingai/zaidejai" sx={nav(kelias === '/reitingai/zaidejai')}>
                 Žaidėjų reitingai
               </Button>
 
               {/* Martyno G. dalis: administratoriaus statistikos valdymas */}
               {vartotojas.role === 'ADMINISTRATORIUS' && (
-                <Button color="inherit" component={Link} to="/statistika">
+                <Button color="inherit" component={Link} to="/statistika" sx={nav(kelias === '/statistika')}>
                   Statistika
                 </Button>
               )}
 
-              <Typography sx={{ mx: 2 }}>
+              <Box sx={{ ...desineje(3), display: 'flex', alignItems: 'center', gap: 1.25, mx: 1, fontSize: 13.5, color: '#d5d7dc' }}>
+                <Box
+                  sx={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '50%',
+                    bgcolor: '#2a2f39',
+                    color: '#fff',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontWeight: 600,
+                    fontSize: 12,
+                    textTransform: 'uppercase'
+                  }}
+                >
+                  {vartotojas.prisijungimoVardas.charAt(0)}
+                </Box>
                 {vartotojas.prisijungimoVardas}
-              </Typography>
+              </Box>
 
               <Button
                 color="inherit"
                 onClick={paspaustaAtsijungti}
+                sx={{ ...desineje(4), color: '#b9bdc6', '&:hover': { color: '#fff' } }}
               >
                 Atsijungti
               </Button>
@@ -334,14 +411,16 @@ export default function App() {
                 color="inherit"
                 component={Link}
                 to="/prisijungimas"
+                sx={{ ...desineje(2), color: '#d5d7dc', mr: 1 }}
               >
                 Prisijungti
               </Button>
 
               <Button
-                color="inherit"
+                variant="contained"
                 component={Link}
                 to="/registracija"
+                sx={desineje(3)}
               >
                 Registruotis
               </Button>
@@ -350,7 +429,7 @@ export default function App() {
         </Toolbar>
       </AppBar>
 
-      <Container sx={{ mt: 4 }}>
+      <Container sx={{ mt: 4, mb: 6 }}>
         <Routes>
           <Route path="/" element={<PagrindinisLangas />} />
           <Route path="/prisijungimas" element={<PrisijungimoForma />} />

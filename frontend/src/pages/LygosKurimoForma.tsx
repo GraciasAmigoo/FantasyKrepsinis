@@ -13,9 +13,9 @@ import {
   Radio,
   RadioGroup,
   TextField,
-  Typography,
 } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
+import { PuslapioAntraste, Skydelis } from '../components/Isdestymas'
 import { Koeficientai, NUMATYTIEJI, TaskuFormulesDialogas, arNumatytieji } from '../components/TaskuKoeficientai'
 
 const schema = z.object({
@@ -48,55 +48,65 @@ export default function LygosKurimoForma() {
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit(sukurti)} sx={{ maxWidth: 400 }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>
-        Nauja lyga
-      </Typography>
-      {klaida && <Alert severity="error">{klaida}</Alert>}
-      <TextField
-        label="Lygos pavadinimas"
-        fullWidth
-        margin="normal"
-        {...register('pavadinimas')}
-        error={!!errors.pavadinimas}
-        helperText={errors.pavadinimas?.message}
+    <>
+      <PuslapioAntraste
+        kelias={
+          <>
+            <Link to="/administruojamos-lygos">Administruojamos lygos</Link>&nbsp; / &nbsp;Nauja lyga
+          </>
+        }
+        pavadinimas="Nauja lyga"
+        aprasas="Įveskite lygos pavadinimą, maksimalų komandų skaičių ir tipą"
       />
-      <TextField
-        label="Maksimalus komandų skaičius"
-        type="number"
-        fullWidth
-        margin="normal"
-        {...register('maksimalusKomanduSkaicius')}
-        error={!!errors.maksimalusKomanduSkaicius}
-        helperText={errors.maksimalusKomanduSkaicius?.message}
-      />
-      <FormLabel sx={{ mt: 2, display: 'block' }}>Lygos tipas</FormLabel>
-      <RadioGroup row>
-        <FormControlLabel value="PRIVATI" control={<Radio {...register('tipas')} />} label="Privati" />
-        <FormControlLabel value="VIESA" control={<Radio {...register('tipas')} />} label="Vieša" />
-      </RadioGroup>
-      {errors.tipas && <FormHelperText error>{errors.tipas.message}</FormHelperText>}
-      <FormLabel sx={{ mt: 2, display: 'block' }}>
-        Taškų skaičiavimo formulė: {arNumatytieji(koeficientai) ? 'numatytoji' : 'pakeista'}
-      </FormLabel>
-      <Button variant="outlined" sx={{ mt: 1, display: 'block' }} onClick={() => setFormuleAtidaryta(true)}>
-        Keisti taškų formulę
-      </Button>
-      <TaskuFormulesDialogas
-        atidarytas={formuleAtidaryta}
-        koeficientai={koeficientai}
-        onUzdaryti={() => setFormuleAtidaryta(false)}
-        onIssaugoti={(k) => {
-          setKoeficientai(k)
-          setFormuleAtidaryta(false)
-        }}
-      />
-      <Button type="submit" variant="contained" sx={{ mt: 2, mr: 1 }}>
-        Sukurti lygą
-      </Button>
-      <Button sx={{ mt: 2 }} component={Link} to="/administruojamos-lygos">
-        Atšaukti
-      </Button>
-    </Box>
+      <Skydelis sx={{ maxWidth: 560 }}>
+        <Box component="form" onSubmit={handleSubmit(sukurti)} sx={{ p: 3 }}>
+          {klaida && <Alert severity="error">{klaida}</Alert>}
+          <TextField
+            label="Lygos pavadinimas"
+            fullWidth
+            margin="normal"
+            {...register('pavadinimas')}
+            error={!!errors.pavadinimas}
+            helperText={errors.pavadinimas?.message}
+          />
+          <TextField
+            label="Maksimalus komandų skaičius"
+            type="number"
+            fullWidth
+            margin="normal"
+            {...register('maksimalusKomanduSkaicius')}
+            error={!!errors.maksimalusKomanduSkaicius}
+            helperText={errors.maksimalusKomanduSkaicius?.message}
+          />
+          <FormLabel sx={{ mt: 2, display: 'block' }}>Lygos tipas</FormLabel>
+          <RadioGroup row>
+            <FormControlLabel value="PRIVATI" control={<Radio {...register('tipas')} />} label="Privati" />
+            <FormControlLabel value="VIESA" control={<Radio {...register('tipas')} />} label="Vieša" />
+          </RadioGroup>
+          {errors.tipas && <FormHelperText error>{errors.tipas.message}</FormHelperText>}
+          <FormLabel sx={{ mt: 2, display: 'block' }}>
+            Taškų skaičiavimo formulė: {arNumatytieji(koeficientai) ? 'numatytoji' : 'pakeista'}
+          </FormLabel>
+          <Button variant="outlined" sx={{ mt: 1, display: 'block' }} onClick={() => setFormuleAtidaryta(true)}>
+            Keisti taškų formulę
+          </Button>
+          <TaskuFormulesDialogas
+            atidarytas={formuleAtidaryta}
+            koeficientai={koeficientai}
+            onUzdaryti={() => setFormuleAtidaryta(false)}
+            onIssaugoti={(k) => {
+              setKoeficientai(k)
+              setFormuleAtidaryta(false)
+            }}
+          />
+          <Button type="submit" variant="contained" sx={{ mt: 2, mr: 1 }}>
+            Sukurti lygą
+          </Button>
+          <Button color="inherit" sx={{ mt: 2 }} component={Link} to="/administruojamos-lygos">
+            Atšaukti
+          </Button>
+        </Box>
+      </Skydelis>
+    </>
   )
 }

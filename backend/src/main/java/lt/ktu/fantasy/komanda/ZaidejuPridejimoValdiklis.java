@@ -56,7 +56,7 @@ public class ZaidejuPridejimoValdiklis {
     }
 
     record SudetiesZaidejas(Integer komandosZaidejasId, Integer zaidejasId, String vardas, Pozicija pozicija,
-                            Float vidurkis, Boolean kapitonas, BusenaKomandoje busena) {}
+                            Float vidurkis, Boolean kapitonas, BusenaKomandoje busena, String realiKomanda) {}
 
     record LaisvasAgentas(Integer zaidejasId, String vardas, Pozicija pozicija, Float vidurkis, String realiKomanda) {}
 
@@ -86,7 +86,8 @@ public class ZaidejuPridejimoValdiklis {
         }
         List<SudetiesZaidejas> sudetis = komandosZaidejai.findByVirtualiKomandaId(id).stream()
                 .map(kz -> new SudetiesZaidejas(kz.getId(), kz.getZaidejas().getId(), vardas(kz.getZaidejas()),
-                        kz.getZaidejas().getPozicija(), kz.getZaidejas().getVirtualiuTaskuVidurkis(), kz.getKapitonas(), kz.getBusena()))
+                        kz.getZaidejas().getPozicija(), kz.getZaidejas().getVirtualiuTaskuVidurkis(), kz.getKapitonas(), kz.getBusena(),
+                        kz.getZaidejas().getRealiKomanda() == null ? null : kz.getZaidejas().getRealiKomanda().getPavadinimas()))
                 .toList();
 
         // Laisvas agentas – žaidėjas, kurio neturi nė viena šios lygos komanda
