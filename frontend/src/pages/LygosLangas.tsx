@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import {
@@ -39,6 +38,7 @@ export default function LygosLangas() {
   const [lyga, setLyga] = useState<Lyga | null>(null)
   const [klaida, setKlaida] = useState('')
   const [kraunasi, setKraunasi] = useState(true)
+  const [kvietimoKodas, setKvietimoKodas] = useState<string | null>(null)
 
   useEffect(() => {
     async function gautiLyga() {
@@ -57,6 +57,16 @@ export default function LygosLangas() {
 
     gautiLyga()
   }, [id])
+
+  // Kvietimo kodą mato tik administratorius / tos lygos administratorius (kitiems backend grąžina 403)
+  useEffect(() => {
+    setKvietimoKodas(null)
+    if (vartotojas?.role !== 'ADMINISTRATORIUS' && vartotojas?.role !== 'LYGOS_ADMINISTRATORIUS') return
+    api
+      .get(`/lygos/${id}/kvietimas`)
+      .then((res) => setKvietimoKodas(res.data.kodas))
+      .catch(() => {})
+  }, [id, vartotojas?.role])
 
   if (kraunasi) return <Typography>Kraunama...</Typography>
   if (klaida) return <Alert severity="error">{klaida}</Alert>
@@ -84,6 +94,13 @@ export default function LygosLangas() {
         {tekstas(lyga.keitimuBusena)} · Šaukimas:{' '}
         {tekstas(lyga.saukimoBusena)} · Sukurta: {lyga.sukurimoData}
       </Typography>
+
+      {kvietimoKodas && (
+        <Typography sx={{ mt: 1 }}>
+          Kvietimo kodas: <b>{kvietimoKodas}</b> · Kvietimo nuoroda:{' '}
+          {`${window.location.origin}/lygos/prisijungti?kodas=${kvietimoKodas}`}
+        </Typography>
+      )}
 
       <Button
         variant="contained"

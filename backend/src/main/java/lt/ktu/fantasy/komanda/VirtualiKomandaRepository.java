@@ -9,4 +9,6 @@ public interface VirtualiKomandaRepository extends JpaRepository<VirtualiKomanda
     List<VirtualiKomanda> findByLygaId(Integer lygosId);
 
     long countByLygaId(Integer lygosId);
+    // Ar naudotojas jau turi komandą šioje lygoje
+    boolean existsByLygaIdAndSavininkasId(Integer lygosId, Integer vartotojoId);
 }

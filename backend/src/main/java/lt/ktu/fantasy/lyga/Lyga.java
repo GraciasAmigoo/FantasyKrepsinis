@@ -33,6 +33,9 @@ public class Lyga {
     private LocalDate saukimoPabaiga;
     private Integer saukimoLaikoLimitas;
 
+    @Column(name = "Kvietimo_kodas")
+    private String kvietimoKodas;
+
     @Convert(converter = LygosTipas.Konverteris.class)
     private LygosTipas tipas;
 

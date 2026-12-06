@@ -77,6 +77,7 @@ public class LygosKurimoValdiklis {
         l.setKeitimuBusena(KeitimuLangoBusena.ATIDARYTAS);
         l.setSaukimoBusena(SaukimoBusena.NEPRASIDEJES);
         l.setSaukimoTipas(SaukimoTipas.GYVATELE);
+        l.setKvietimoKodas(LygosPrisijungimoValdiklis.naujasKodas());
         l.setSukurejas(administratorius);
         l.setSkaiciavimoTaisykles(t);
         lygos.save(l);

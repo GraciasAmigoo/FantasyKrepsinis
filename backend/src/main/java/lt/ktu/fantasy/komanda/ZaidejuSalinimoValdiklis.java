@@ -35,6 +35,9 @@ public class ZaidejuSalinimoValdiklis {
         if (!ZaidejuPridejimoValdiklis.arSavininkas(k, principal)) {
             return ResponseEntity.status(403).body(ZaidejuPridejimoValdiklis.TIK_SAVO);
         }
+        if (!ZaidejuPridejimoValdiklis.saukimasBaigtas(k)) {
+            return ResponseEntity.badRequest().body(ZaidejuPridejimoValdiklis.SAUKIMAS_NEBAIGTAS);
+        }
         if (k.getLyga().getKeitimuBusena() != KeitimuLangoBusena.ATIDARYTAS || Boolean.TRUE.equals(k.getArBlokuota())) {
             return ResponseEntity.badRequest().body("Komandos keisti negalima: keitimų langas uždarytas arba komanda užblokuota");
         }
@@ -49,11 +52,11 @@ public class ZaidejuSalinimoValdiklis {
         // (pirmiausia iš starto penketo)
         if (buvoKapitonas) {
             komandosZaidejai.findByVirtualiKomandaId(komandosId).stream()
-                .min(Comparator.comparingInt(x -> x.getBusena() == BusenaKomandoje.STARTO_PENKETO_ZAIDEJAS ? 0 : 1))
-                .ifPresent(naujas -> {
-                    naujas.setKapitonas(true);
-                    komandosZaidejai.save(naujas);
-                });
+                    .min(Comparator.comparingInt(x -> x.getBusena() == BusenaKomandoje.STARTO_PENKETO_ZAIDEJAS ? 0 : 1))
+                    .ifPresent(naujas -> {
+                        naujas.setKapitonas(true);
+                        komandosZaidejai.save(naujas);
+                    });
         }
         return ResponseEntity.ok().build();
     }
