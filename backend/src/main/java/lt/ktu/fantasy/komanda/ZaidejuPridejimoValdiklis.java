@@ -10,6 +10,7 @@ import lt.ktu.fantasy.zaidejas.ZaidejoStatistikaRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -21,6 +22,14 @@ public class ZaidejuPridejimoValdiklis {
 
     // Kiek daugiausia žaidėjų gali būti vienoje komandoje
     public static final int KOMANDOS_DYDIS = 12;
+
+    static final String TIK_SAVO = "Galite redaguoti tik savo komandą";
+
+    // Komandos sudėtį keičia tik jos savininkas – IS naudotojas savo komandoje (ataskaitos 2.1 skyrius)
+    static boolean arSavininkas(VirtualiKomanda k, Principal principal) {
+        return k.getSavininkas() != null && principal != null
+            && k.getSavininkas().getPrisijungimoVardas().equals(principal.getName());
+    }
 
     private final VirtualiKomandaRepository komandos;
     private final KomandosZaidejasRepository komandosZaidejai;
@@ -54,10 +63,13 @@ public class ZaidejuPridejimoValdiklis {
 
     // Komandos redagavimo forma: komandos sudėtis ir laisvi agentai
     @GetMapping("/api/komandos/{id}/sudetis")
-    public ResponseEntity<?> sudetis(@PathVariable Integer id) {
+    public ResponseEntity<?> sudetis(@PathVariable Integer id, Principal principal) {
         VirtualiKomanda k = komandos.findById(id).orElse(null);
         if (k == null) {
             return ResponseEntity.notFound().build();
+        }
+        if (!arSavininkas(k, principal)) {
+            return ResponseEntity.status(403).body(TIK_SAVO);
         }
         List<SudetiesZaidejas> sudetis = komandosZaidejai.findByVirtualiKomandaId(id).stream()
             .map(kz -> new SudetiesZaidejas(kz.getId(), kz.getZaidejas().getId(), vardas(kz.getZaidejas()),
@@ -81,11 +93,14 @@ public class ZaidejuPridejimoValdiklis {
 
     // Komandos redagavimo forma / Žaidėjo profilio langas: „Pridėti“
     @PostMapping("/api/komandos/{id}/zaidejai")
-    public ResponseEntity<?> prideti(@PathVariable Integer id, @RequestBody PridejimasRequest r) {
+    public ResponseEntity<?> prideti(@PathVariable Integer id, @RequestBody PridejimasRequest r, Principal principal) {
         VirtualiKomanda k = komandos.findById(id).orElse(null);
         Zaidejas z = r.zaidejasId() == null ? null : zaidejai.findById(r.zaidejasId()).orElse(null);
         if (k == null || z == null) {
             return ResponseEntity.notFound().build();
+        }
+        if (!arSavininkas(k, principal)) {
+            return ResponseEntity.status(403).body(TIK_SAVO);
         }
         if (k.getLyga().getKeitimuBusena() != KeitimuLangoBusena.ATIDARYTAS || Boolean.TRUE.equals(k.getArBlokuota())) {
             return ResponseEntity.badRequest().body("Komandos keisti negalima: keitimų langas uždarytas arba komanda užblokuota");

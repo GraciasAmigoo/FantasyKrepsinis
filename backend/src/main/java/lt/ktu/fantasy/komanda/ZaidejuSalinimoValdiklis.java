@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.util.Comparator;
 
 // PA „Pašalinti žaidėją iš komandos“
@@ -24,12 +25,16 @@ public class ZaidejuSalinimoValdiklis {
 
     // Šalinimo patvirtinimo langas: „Pašalinti“
     @DeleteMapping("/api/komandos/{komandosId}/zaidejai/{komandosZaidejasId}")
-    public ResponseEntity<?> pasalinti(@PathVariable Integer komandosId, @PathVariable Integer komandosZaidejasId) {
+    public ResponseEntity<?> pasalinti(@PathVariable Integer komandosId, @PathVariable Integer komandosZaidejasId,
+                                       Principal principal) {
         KomandosZaidejas kz = komandosZaidejai.findById(komandosZaidejasId).orElse(null);
         if (kz == null || !kz.getVirtualiKomanda().getId().equals(komandosId)) {
             return ResponseEntity.notFound().build();
         }
         VirtualiKomanda k = kz.getVirtualiKomanda();
+        if (!ZaidejuPridejimoValdiklis.arSavininkas(k, principal)) {
+            return ResponseEntity.status(403).body(ZaidejuPridejimoValdiklis.TIK_SAVO);
+        }
         if (k.getLyga().getKeitimuBusena() != KeitimuLangoBusena.ATIDARYTAS || Boolean.TRUE.equals(k.getArBlokuota())) {
             return ResponseEntity.badRequest().body("Komandos keisti negalima: keitimų langas uždarytas arba komanda užblokuota");
         }

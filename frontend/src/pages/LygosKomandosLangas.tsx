@@ -11,6 +11,7 @@ import {
   Button
 } from '@mui/material'
 import { api } from '../api'
+import { useAuth } from '../AuthContext'
 
 type Komanda = {
   id: number
@@ -18,6 +19,7 @@ type Komanda = {
   virtualiuTaskuSuma: number | null
   vieta: number | null
   zaidejuSkaicius: number
+  savininkas: string | null
 }
 
 type Lyga = {
@@ -29,6 +31,7 @@ type Lyga = {
 export default function LygosKomandosLangas() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { vartotojas } = useAuth()
 
   const [lyga, setLyga] = useState<Lyga | null>(null)
   const [kraunasi, setKraunasi] = useState(true)
@@ -97,6 +100,20 @@ export default function LygosKomandosLangas() {
               <Button sx={{ mt: 1 }}>
                 Peržiūrėti komandą
               </Button>
+
+              {/* Dovydas R.: savo komandos sudėtį (pridėti / pašalinti žaidėjus) redaguoja tik savininkas */}
+              {komanda.savininkas === vartotojas?.prisijungimoVardas && (
+                <Button
+                  variant="contained"
+                  sx={{ mt: 1, ml: 1 }}
+                  onClick={e => {
+                    e.stopPropagation()
+                    navigate(`/komandos/${komanda.id}/redagavimas`)
+                  }}
+                >
+                  Redaguoti sudėtį
+                </Button>
+              )}
             </CardContent>
           </Card>
         ))

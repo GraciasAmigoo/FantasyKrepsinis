@@ -24,7 +24,7 @@ emailjs:
   service-id: "service_wc8pp9i"
   template-id: "template_e1gez4f"
   kodo-template-id: "template_99h8dab"
-  public-key: "EB-v-cr1VAMjMDjl-"
+  public-key: "lb-yUfhDfwye-lA7x"
   private-key: ${EMAILJS_PRIVATE_KEY:}
 
 app:
