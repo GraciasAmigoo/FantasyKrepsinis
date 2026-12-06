@@ -42,6 +42,7 @@ type Komanda = {
   keitimuLangas: string
   saukimoBusena: string
   laisvosVietos: number
+  laisvosStartoVietos: number
   sudetis: SudetiesZaidejas[]
   laisviAgentai: LaisvasAgentas[]
 }
@@ -58,14 +59,19 @@ const POZICIJOS = [
 export default function KomandosRedagavimoForma() {
   const { id } = useParams()
   const [komanda, setKomanda] = useState<Komanda | null>(null)
+  const [paieska, setPaieska] = useState('') // laisvų agentų paieška pagal vardą
   const [pozicija, setPozicija] = useState('')
+  const [vieta, setVieta] = useState('ATSARGINIS_ZAIDEJAS') // laisva vieta komandoje, į kurią pridedama
   const [klaida, setKlaida] = useState('')
   const [salinamas, setSalinamas] = useState<SudetiesZaidejas | null>(null) // Šalinimo patvirtinimo langui
 
   function ikelti() {
     api
       .get(`/komandos/${id}/sudetis`)
-      .then((res) => setKomanda(res.data))
+      .then((res) => {
+        setKomanda(res.data)
+        if (res.data.laisvosStartoVietos === 0) setVieta('ATSARGINIS_ZAIDEJAS')
+      })
       .catch((e) => setKlaida(klaidosTekstas(e)))
   }
 
@@ -73,7 +79,7 @@ export default function KomandosRedagavimoForma() {
 
   async function prideti(zaidejasId: number) {
     try {
-      await api.post(`/komandos/${id}/zaidejai`, { zaidejasId })
+      await api.post(`/komandos/${id}/zaidejai`, { zaidejasId, vieta })
       setKlaida('')
       ikelti()
     } catch (e) {
@@ -95,7 +101,11 @@ export default function KomandosRedagavimoForma() {
 
   if (!komanda) return klaida ? <Alert severity="error">{klaida}</Alert> : null
 
-  const laisvi = komanda.laisviAgentai.filter((z) => !pozicija || z.pozicija === pozicija)
+  // Laisvi agentai atrenkami pagal paieškos kriterijus: vardą ir poziciją
+  const ieskomas = paieska.trim().toLowerCase()
+  const laisvi = komanda.laisviAgentai.filter(
+    (z) => (!pozicija || z.pozicija === pozicija) && (!ieskomas || z.vardas.toLowerCase().includes(ieskomas)),
+  )
   const saukimasBaigtas = komanda.saukimoBusena === 'PASIBAIGES'
 
   return (
@@ -153,12 +163,19 @@ export default function KomandosRedagavimoForma() {
         Laisvi agentai
       </Typography>
       <TextField
+        label="Vardas"
+        size="small"
+        value={paieska}
+        onChange={(e) => setPaieska(e.target.value)}
+        sx={{ mt: 1, mr: 2, minWidth: 220 }}
+      />
+      <TextField
         select
         label="Pozicija"
         size="small"
         value={pozicija}
         onChange={(e) => setPozicija(e.target.value)}
-        sx={{ mt: 1, minWidth: 250 }}
+        sx={{ mt: 1, mr: 2, minWidth: 250 }}
       >
         <MenuItem value="">Visos pozicijos</MenuItem>
         {POZICIJOS.map((p) => (
@@ -166,6 +183,19 @@ export default function KomandosRedagavimoForma() {
             {tekstas(p)}
           </MenuItem>
         ))}
+      </TextField>
+      <TextField
+        select
+        label="Vieta komandoje"
+        size="small"
+        value={vieta}
+        onChange={(e) => setVieta(e.target.value)}
+        sx={{ mt: 1, minWidth: 250 }}
+      >
+        <MenuItem value="STARTO_PENKETO_ZAIDEJAS" disabled={komanda.laisvosStartoVietos === 0}>
+          {tekstas('STARTO_PENKETO_ZAIDEJAS')} (laisvų vietų: {komanda.laisvosStartoVietos})
+        </MenuItem>
+        <MenuItem value="ATSARGINIS_ZAIDEJAS">{tekstas('ATSARGINIS_ZAIDEJAS')}</MenuItem>
       </TextField>
       <Table size="small">
         <TableHead>
@@ -182,7 +212,7 @@ export default function KomandosRedagavimoForma() {
             <TableRow key={z.zaidejasId}>
               <TableCell>{tekstas(z.pozicija)}</TableCell>
               <TableCell>
-                <Link to={`/zaidejai/${z.zaidejasId}?komanda=${komanda.id}`}>{z.vardas}</Link>
+                <Link to={`/zaidejai/${z.zaidejasId}?komanda=${komanda.id}&vieta=${vieta}`}>{z.vardas}</Link>
               </TableCell>
               <TableCell>{z.realiKomanda}</TableCell>
               <TableCell>{z.vidurkis ?? '—'}</TableCell>

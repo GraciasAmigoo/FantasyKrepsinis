@@ -29,6 +29,7 @@ export default function ZaidejoProfilioLangas() {
   const { id } = useParams()
   const [parametrai] = useSearchParams()
   const komandosId = parametrai.get('komanda')
+  const vieta = parametrai.get('vieta') // Komandos redagavimo formoje pasirinkta vieta komandoje
   const navigate = useNavigate()
   const [zaidejas, setZaidejas] = useState<Profilis | null>(null)
   const [klaida, setKlaida] = useState('')
@@ -42,7 +43,7 @@ export default function ZaidejoProfilioLangas() {
 
   async function prideti() {
     try {
-      await api.post(`/komandos/${komandosId}/zaidejai`, { zaidejasId: Number(id) })
+      await api.post(`/komandos/${komandosId}/zaidejai`, { zaidejasId: Number(id), vieta })
       navigate(`/komandos/${komandosId}/redagavimas`)
     } catch (e) {
       setKlaida(klaidosTekstas(e))

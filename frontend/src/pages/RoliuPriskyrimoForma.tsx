@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import {
   Alert,
   Box,
@@ -18,12 +18,12 @@ import type { Naudotojas } from './NaudotojuSarasoLangas'
 // PA „Priskirti roles“ (administratorius)
 export default function RoliuPriskyrimoForma() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const [naudotojas, setNaudotojas] = useState<Naudotojas | null>(null)
   const [lygos, setLygos] = useState<{ id: number; pavadinimas: string }[]>([])
   const [role, setRole] = useState('')
   const [lygaId, setLygaId] = useState('')
   const [klaida, setKlaida] = useState('')
+  const [sekme, setSekme] = useState('')
 
   useEffect(() => {
     api
@@ -40,8 +40,13 @@ export default function RoliuPriskyrimoForma() {
   async function priskirti() {
     try {
       await api.post(`/admin/naudotojai/${id}/role`, { role, lygaId: lygaId ? Number(lygaId) : null })
-      navigate('/naudotojai')
+      // 13: pranešimas „Rolė sėkmingai priskirta“; atnaujinama rodoma dabartinė rolė
+      const res = await api.get(`/admin/naudotojai/${id}`)
+      setNaudotojas(res.data)
+      setKlaida('')
+      setSekme('Rolė sėkmingai priskirta')
     } catch (e) {
+      setSekme('')
       setKlaida(klaidosTekstas(e))
     }
   }
@@ -63,6 +68,11 @@ export default function RoliuPriskyrimoForma() {
       {klaida && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {klaida}
+        </Alert>
+      )}
+      {sekme && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          {sekme}
         </Alert>
       )}
 
@@ -94,7 +104,7 @@ export default function RoliuPriskyrimoForma() {
         Priskirti rolę
       </Button>
       <Button sx={{ mt: 2 }} component={Link} to="/naudotojai">
-        Atšaukti
+        {sekme ? 'Grįžti į sąrašą' : 'Atšaukti'}
       </Button>
     </Box>
   )

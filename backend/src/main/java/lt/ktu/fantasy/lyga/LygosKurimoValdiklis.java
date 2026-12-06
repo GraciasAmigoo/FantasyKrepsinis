@@ -77,7 +77,10 @@ public class LygosKurimoValdiklis {
         l.setKeitimuBusena(KeitimuLangoBusena.ATIDARYTAS);
         l.setSaukimoBusena(SaukimoBusena.NEPRASIDEJES);
         l.setSaukimoTipas(SaukimoTipas.GYVATELE);
-        l.setKvietimoKodas(LygosPrisijungimoValdiklis.naujasKodas());
+        // vidinis alt: privačiai lygai sugeneruojama kvietimo nuoroda (kodas), vieša lyga paskelbiama be kvietimo
+        if (r.tipas() == LygosTipas.PRIVATI) {
+            l.setKvietimoKodas(LygosPrisijungimoValdiklis.naujasKodas());
+        }
         l.setSukurejas(administratorius);
         l.setSkaiciavimoTaisykles(t);
         lygos.save(l);

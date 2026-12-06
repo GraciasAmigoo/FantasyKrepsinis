@@ -24,6 +24,9 @@ public class ZaidejuPridejimoValdiklis {
     // Kiek daugiausia žaidėjų gali būti vienoje komandoje
     public static final int KOMANDOS_DYDIS = 12;
 
+    // Kiek žaidėjų gali būti starto penkete
+    static final int STARTO_PENKETAS = 5;
+
     static final String TIK_SAVO = "Galite redaguoti tik savo komandą";
 
     static final String SAUKIMAS_NEBAIGTAS = "Komandos keisti negalima: pradinis šaukimas dar nebaigtas";
@@ -59,9 +62,11 @@ public class ZaidejuPridejimoValdiklis {
 
     record KomandosRedagavimas(Integer id, String pavadinimas, Integer lygaId, String lyga,
                                KeitimuLangoBusena keitimuLangas, SaukimoBusena saukimoBusena, Boolean arBlokuota,
-                               int laisvosVietos, List<SudetiesZaidejas> sudetis, List<LaisvasAgentas> laisviAgentai) {}
+                               int laisvosVietos, long laisvosStartoVietos,
+                               List<SudetiesZaidejas> sudetis, List<LaisvasAgentas> laisviAgentai) {}
 
-    record PridejimasRequest(Integer zaidejasId) {}
+    // vieta – pasirinkta laisva vieta komandoje: starto penketas arba atsarginiai (nenurodžius – atsarginis)
+    record PridejimasRequest(Integer zaidejasId, BusenaKomandoje vieta) {}
 
     record Statistika(LocalDate data, Integer taskai, Integer atkovotiKamuoliai, Integer rezultatyvusPerdavimai,
                       Integer perimtiKamuoliai, Integer klaidos, Integer blokai, Integer prazangos) {}
@@ -94,9 +99,12 @@ public class ZaidejuPridejimoValdiklis {
                         z.getRealiKomanda().getPavadinimas()))
                 .toList();
 
+        long laisvosStartoVietos = Math.max(0,
+                STARTO_PENKETAS - startoZaidejai(sudetis.stream().map(SudetiesZaidejas::busena).toList()));
+
         return ResponseEntity.ok(new KomandosRedagavimas(k.getId(), k.getPavadinimas(), k.getLyga().getId(),
                 k.getLyga().getPavadinimas(), k.getLyga().getKeitimuBusena(), k.getLyga().getSaukimoBusena(),
-                k.getArBlokuota(), KOMANDOS_DYDIS - sudetis.size(), sudetis, laisviAgentai));
+                k.getArBlokuota(), KOMANDOS_DYDIS - sudetis.size(), laisvosStartoVietos, sudetis, laisviAgentai));
     }
 
     // Komandos redagavimo forma / Žaidėjo profilio langas: „Pridėti“
@@ -124,11 +132,21 @@ public class ZaidejuPridejimoValdiklis {
             return ResponseEntity.badRequest().body("Žaidėjo pridėti negalima (jis paimtas kitos komandos arba komanda užpildyta)");
         }
 
-        // alt: galima – žaidėjas pridedamas kaip atsarginis
+        // 8: pasirinkta laisva vieta komandoje
+        BusenaKomandoje vieta = r.vieta() == null ? BusenaKomandoje.ATSARGINIS_ZAIDEJAS : r.vieta();
+        if (vieta == BusenaKomandoje.NEAKTYVUS_ZAIDEJAS) {
+            return ResponseEntity.badRequest().body("Neteisinga vieta komandoje");
+        }
+        if (vieta == BusenaKomandoje.STARTO_PENKETO_ZAIDEJAS
+                && startoZaidejai(sudetis.stream().map(KomandosZaidejas::getBusena).toList()) >= STARTO_PENKETAS) {
+            return ResponseEntity.badRequest().body("Žaidėjo pridėti negalima: starto penkete laisvų vietų nėra");
+        }
+
+        // alt: galima – žaidėjas pridedamas į pasirinktą vietą
         KomandosZaidejas kz = new KomandosZaidejas();
         kz.setZaidejas(z);
         kz.setVirtualiKomanda(k);
-        kz.setBusena(BusenaKomandoje.ATSARGINIS_ZAIDEJAS);
+        kz.setBusena(vieta);
         // Komanda visada turi kapitoną: jei jo dar nėra, kapitonu tampa pridėtas žaidėjas
         kz.setKapitonas(sudetis.stream().noneMatch(x -> Boolean.TRUE.equals(x.getKapitonas())));
         komandosZaidejai.save(kz);
@@ -149,6 +167,10 @@ public class ZaidejuPridejimoValdiklis {
         return ResponseEntity.ok(new ZaidejoProfilis(z.getId(), vardas(z), z.getPozicija(),
                 z.getRealiKomanda().getPavadinimas(), z.getMarskineliuNumeris(), z.getSveikatosBukle(),
                 z.getVirtualiuTaskuVidurkis(), statistika));
+    }
+
+    private static long startoZaidejai(List<BusenaKomandoje> busenos) {
+        return busenos.stream().filter(b -> b == BusenaKomandoje.STARTO_PENKETO_ZAIDEJAS).count();
     }
 
     private static String vardas(Zaidejas z) {

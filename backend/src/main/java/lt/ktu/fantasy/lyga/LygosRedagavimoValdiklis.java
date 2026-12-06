@@ -104,6 +104,10 @@ public class LygosRedagavimoValdiklis {
         l.setPavadinimas(r.pavadinimas().trim());
         l.setMaksimalusKomanduSkaicius(r.maksimalusKomanduSkaicius());
         l.setTipas(r.tipas());
+        // Lyga tapo privati – jai reikia kvietimo nuorodos (kodo)
+        if (r.tipas() == LygosTipas.PRIVATI && l.getKvietimoKodas() == null) {
+            l.setKvietimoKodas(LygosPrisijungimoValdiklis.naujasKodas());
+        }
         l.setKeitimuBusena(r.keitimuBusena());
         l.setSaukimoPradzia(r.saukimoPradzia());
         l.setSaukimoPabaiga(r.saukimoPabaiga());
