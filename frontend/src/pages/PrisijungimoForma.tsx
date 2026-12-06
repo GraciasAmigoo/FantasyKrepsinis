@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import axios from 'axios'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -31,7 +32,12 @@ export default function PrisijungimoForma() {
     try {
       await prisijungti(d.prisijungimoVardas, d.slaptazodis)
       navigate('/')
-    } catch {
+    } catch (e) {
+      // PA „Autentifikuoti paskyrą“: paskyra dar nepatvirtinta -> patvirtinimas el. pašto kodu
+      if (axios.isAxiosError(e) && e.response?.status === 403) {
+        navigate('/autentifikavimas')
+        return
+      }
       setKlaida('Neteisingas prisijungimo vardas arba slaptažodis')
     }
   }

@@ -16,11 +16,18 @@ import org.springframework.web.bind.annotation.*;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 
-// PA „Autentifikuoti paskyrą“: po registracijos el. paštu siunčiamas kodas,
-// tik įvedus teisingą kodą vartotojas įrašomas į DB ir prijungiamas.
+// PA „Autentifikuoti paskyrą“.
+// Kai nepatvirtintas vartotojas bando prisijungti (AuthController), jo id įrašomas į sesiją ir jis nukreipiamas
+// į paskyros autentifikavimo langą. Čia el. paštu siunčiamas kodas; įvedus teisingą kodą paskyra
+// pažymima patvirtinta (vartotojas.Patvirtinta) ir vartotojas prijungiamas.
 @RestController
 @RequestMapping("/api/auth")
 public class AutentifikacijosValdiklis {
+
+    // Sesijos raktas: kurio vartotojo paskyra tvirtinama (įrašo AuthController)
+    public static final String TVIRTINAMAS_VARTOTOJAS = "tvirtinamasVartotojas";
+    // Atsakymas prisijungiant su nepatvirtinta paskyra (HTTP 403)
+    public static final String NEPATVIRTINTA = "Paskyra nepatvirtinta";
 
     private static final int KODO_GALIOJIMAS_MIN = 10;
 
@@ -43,16 +50,15 @@ public class AutentifikacijosValdiklis {
     // (ir Kodo įvedimo langas: „Siųsti kodą iš naujo“)
     @PostMapping("/siusti-koda")
     public ResponseEntity<?> siustiKoda(HttpSession session) {
-        AuthController.RegistracijaRequest r = (AuthController.RegistracijaRequest) session.getAttribute("registracija");
-        if (r == null) {
-            return ResponseEntity.badRequest().body("Registracijos duomenų nerasta. Užsiregistruokite iš naujo.");
+        Vartotojas v = tvirtinamas(session);
+        if (v == null) {
+            return ResponseEntity.badRequest().body("Pirmiausia prisijunkite savo prisijungimo vardu ir slaptažodžiu.");
         }
         String kodas = String.format("%06d", atsitiktinis.nextInt(1_000_000));
         session.setAttribute("kodas", kodas);
         session.setAttribute("kodoGaliojimas", LocalDateTime.now().plusMinutes(KODO_GALIOJIMAS_MIN));
 
-        elPastoSasaja.siusti(r.elPastas(), "Fantasy krepšinis – patvirtinimo kodas",
-            "Jūsų patvirtinimo kodas: " + kodas + "\nKodas galioja " + KODO_GALIOJIMAS_MIN + " min.");
+        elPastoSasaja.siustiKoda(v.getElPastas(), kodas);
         return ResponseEntity.ok().build();
     }
 
@@ -61,37 +67,34 @@ public class AutentifikacijosValdiklis {
     public ResponseEntity<?> patvirtintiKoda(@RequestBody KodasRequest k,
                                              HttpServletRequest request, HttpServletResponse response) {
         HttpSession session = request.getSession();
-        AuthController.RegistracijaRequest r = (AuthController.RegistracijaRequest) session.getAttribute("registracija");
+        Vartotojas v = tvirtinamas(session);
         String kodas = (String) session.getAttribute("kodas");
         LocalDateTime galioja = (LocalDateTime) session.getAttribute("kodoGaliojimas");
 
         // alt: kodas neteisingas arba pasibaigęs
-        if (r == null || kodas == null || !kodas.equals(k.kodas()) || LocalDateTime.now().isAfter(galioja)) {
+        if (v == null || kodas == null || !kodas.equals(k.kodas()) || LocalDateTime.now().isAfter(galioja)) {
             return ResponseEntity.badRequest().body("Neteisingas arba pasibaigęs kodas");
         }
-        if (vartotojai.existsByPrisijungimoVardas(r.prisijungimoVardas()) || vartotojai.existsByElPastas(r.elPastas())) {
-            return ResponseEntity.badRequest().body("Toks prisijungimo vardas arba el. paštas jau naudojamas");
-        }
 
-        // alt: kodas teisingas – sukuriamas vartotojas
-        Vartotojas v = new Vartotojas();
-        v.setVardas(r.vardas());
-        v.setPavarde(r.pavarde());
-        v.setElPastas(r.elPastas());
-        v.setTelNr(r.telNr());
-        v.setPrisijungimoVardas(r.prisijungimoVardas());
-        v.setSlaptazodis(r.slaptazodis()); // jau užkoduotas registracijos metu
+        // alt: kodas teisingas – paskyra patvirtinama
+        v.setPatvirtinta(true);
         vartotojai.save(v);
-        session.removeAttribute("registracija");
+        session.removeAttribute(TVIRTINAMAS_VARTOTOJAS);
         session.removeAttribute("kodas");
         session.removeAttribute("kodoGaliojimas");
 
-        // Vartotojas iš karto prijungiamas ir nukreipiamas į pagrindinį langą
+        // Vartotojas prijungiamas ir nukreipiamas į pagrindinį langą
         UserDetails ud = userDetailsService.loadUserByUsername(v.getPrisijungimoVardas());
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(ud, null, ud.getAuthorities()));
         SecurityContextHolder.setContext(context);
         sesija.saveContext(context, request, response);
         return ResponseEntity.ok().build();
+    }
+
+    // Vartotojas, kurio paskyra šiuo metu tvirtinama (null – jei niekas nebandė prisijungti)
+    private Vartotojas tvirtinamas(HttpSession session) {
+        Integer id = (Integer) session.getAttribute(TVIRTINAMAS_VARTOTOJAS);
+        return id == null ? null : vartotojai.findById(id).orElse(null);
     }
 }

@@ -21,4 +21,7 @@ public class Vartotojas {
     private String telNr;
     private String prisijungimoVardas;
     private String slaptazodis; // saugomas užkoduotas (BCrypt)
+
+    // PA „Autentifikuoti paskyrą“: ar el. paštas patvirtintas kodu (nauja paskyra – false)
+    private Boolean patvirtinta = false;
 }

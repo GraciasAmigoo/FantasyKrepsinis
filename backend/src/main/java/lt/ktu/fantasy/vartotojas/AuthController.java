@@ -2,6 +2,7 @@ package lt.ktu.fantasy.vartotojas;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -56,7 +57,7 @@ public class AuthController {
     // 4: tikrinti registracijos duomenis, 5: sukurti naują vartotojo paskyrą,
     // 6-7: sėkmė (frontend nukreipia į prisijungimo langą), 8: klaidos pranešimas
     @PostMapping("/registracija")
-    public ResponseEntity<?> registruotis(@RequestBody RegistracijaRequest r) {
+    public ResponseEntity<?> registruotis(@RequestBody RegistracijaRequest r, HttpSession session) {
         if (tuscia(r.vardas()) || tuscia(r.pavarde()) || tuscia(r.elPastas())
                 || tuscia(r.prisijungimoVardas()) || tuscia(r.slaptazodis())) {
             return ResponseEntity.badRequest().body("Neteisingi duomenys: užpildykite visus privalomus laukus");
@@ -83,6 +84,10 @@ public class AuthController {
         v.setSlaptazodis(passwordEncoder.encode(r.slaptazodis()));
         vartotojai.save(v);
 
+        // PA „Autentifikuoti paskyrą“ (Dovydas R.): toliau frontend atidaro paskyros autentifikavimo langą,
+        // todėl įsimenama, kurio vartotojo paskyrą reikia patvirtinti el. pašto kodu
+        session.setAttribute(AutentifikacijosValdiklis.TVIRTINAMAS_VARTOTOJAS, v.getId());
+
         return ResponseEntity.ok().build();
     }
 
@@ -103,6 +108,13 @@ public class AuthController {
         Vartotojas v = vartotojai.findByPrisijungimoVardas(r.prisijungimoVardas().trim()).orElse(null);
         if (v == null || !passwordEncoder.matches(r.slaptazodis(), v.getSlaptazodis())) {
             return ResponseEntity.status(401).body(klaida);
+        }
+
+        // PA „Autentifikuoti paskyrą“ (Dovydas R.): nepatvirtinta paskyra dar neprijungiama –
+        // frontend nukreipia į paskyros autentifikavimo langą, kur el. paštu siunčiamas kodas
+        if (!Boolean.TRUE.equals(v.getPatvirtinta())) {
+            request.getSession().setAttribute(AutentifikacijosValdiklis.TVIRTINAMAS_VARTOTOJAS, v.getId());
+            return ResponseEntity.status(403).body(AutentifikacijosValdiklis.NEPATVIRTINTA);
         }
 
         // Duomenys teisingi: vartotojas prijungiamas (prisijungimas išsaugomas sesijoje)

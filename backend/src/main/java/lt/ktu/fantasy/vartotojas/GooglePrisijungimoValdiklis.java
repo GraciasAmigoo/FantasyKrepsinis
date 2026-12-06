@@ -91,6 +91,12 @@ public class GooglePrisijungimoValdiklis {
         // Ar vartotojas jau egzistuoja? Ne – sukuriama nauja paskyra
         Vartotojas v = vartotojai.findByElPastas(email).orElseGet(() -> sukurti(g, email));
 
+        // Google jau patikrino el. paštą, todėl paskyra laikoma patvirtinta (PA „Autentifikuoti paskyrą“)
+        if (!Boolean.TRUE.equals(v.getPatvirtinta())) {
+            v.setPatvirtinta(true);
+            vartotojai.save(v);
+        }
+
         // Prijungiama taip pat kaip ir paprastas prisijungimas
         if (request.getSession(false) != null) {
             request.changeSessionId();

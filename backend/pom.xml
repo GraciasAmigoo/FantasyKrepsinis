@@ -52,11 +52,6 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-mysql</artifactId>
         </dependency>
-        <!-- El. laiškų siuntimas (paskyros patvirtinimo kodas) -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-mail</artifactId>
-        </dependency>
         <!-- Lombok: sugeneruoja getterius ir setterius -->
         <dependency>
             <groupId>org.projectlombok</groupId>

@@ -29,8 +29,10 @@ export default function RegistracijosForma() {
   async function pateikti(d: Laukai) {
     try {
       await api.post('/auth/registracija', d)
-      // Registracija sėkminga – nukreipiama į prisijungimo langą su pranešimu
-      navigate('/prisijungimas', { state: { pranesimas: 'Registracija sėkminga. Dabar galite prisijungti.' } })
+      // Registracija sėkminga – pagal navigavimo planą toliau paskyros autentifikavimo langas (el. pašto kodas)
+      navigate('/autentifikavimas', {
+        state: { pranesimas: 'Registracija sėkminga. Patvirtinkite paskyrą el. pašto kodu.' },
+      })
     } catch (e) {
       // Klaidos pranešimas: neteisingi duomenys arba toks el. paštas jau panaudotas
       setKlaida(klaidosTekstas(e))
