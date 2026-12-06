@@ -42,11 +42,15 @@ import LygosKomandosLangas from './pages/LygosKomandosLangas'
 import MainuLangas from './pages/MainuLangas'
 import MainuPasiulymoForma from './pages/MainuPasiulymoForma'
 
+
 import BlokavimoPuslapis from './pages/BlokavimoPuslapis'
 
 // Martyno G. dalis
 import StatistikosValdymoLangas from './pages/StatistikosValdymoLangas'
 import ZaidejuReitinguLangas from './pages/ZaidejuReitinguLangas'
+
+// Šaukimas (Rokas K.)
+import SaukimoLangas from './pages/SaukimoLangas'
 
 type Lyga = {
   id: number
@@ -270,6 +274,18 @@ export default function App() {
                   >
                     Mainai
                   </Button>
+                  <Button
+                    color="inherit"
+                    onClick={() => {
+                      if (pasirinktaLyga !== '') {
+                        navigate(`/lygos/${pasirinktaLyga}/saukimas`)
+                      } else {
+                        navigate('/lygos')
+                      }
+                    }}
+                  >
+                    Šaukimas
+                  </Button>
                 </>
               )}
 
@@ -349,9 +365,13 @@ export default function App() {
           <Route path="/lygos/:id/mainai" element={<MainuLangas />} />
           <Route path="/lygos/:id/mainai/nauji" element={<MainuPasiulymoForma />} />
 
+
           {/* Martyno G. dalis */}
           <Route path="/statistika" element={<StatistikosValdymoLangas />} />
           <Route path="/reitingai/zaidejai" element={<ZaidejuReitinguLangas />} />
+
+          {/* Šaukimas */}
+          <Route path="/lygos/:id/saukimas" element={<SaukimoLangas />} />
         </Routes>
       </Container>
     </>

@@ -85,6 +85,15 @@ export default function LygosLangas() {
         {tekstas(lyga.saukimoBusena)} · Sukurta: {lyga.sukurimoData}
       </Typography>
 
+      <Button
+        variant="contained"
+        component={Link}
+        to={`/lygos/${lyga.id}/saukimas`}
+        sx={{ mt: 2, mr: 2 }}
+      >
+        Šaukimo langas
+      </Button>
+
       {galiRedaguoti && (
         <Button
           variant="outlined"
