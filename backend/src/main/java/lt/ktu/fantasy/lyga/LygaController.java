@@ -41,7 +41,9 @@ public class LygaController {
 
     record LygaDto(Integer id, String pavadinimas, String tipas, Integer maksimalusKomanduSkaicius, LocalDate sukurimoData) {}
 
-    record KomandaDto(Integer id, String pavadinimas, Float virtualiuTaskuSuma, Integer vieta, long zaidejuSkaicius) {}
+    // savininkas – komandos savininko prisijungimo vardas (null, jei savininko nėra)
+    record KomandaDto(Integer id, String pavadinimas, Float virtualiuTaskuSuma, Integer vieta, long zaidejuSkaicius,
+                      String savininkas) {}
 
     record LygosLangoDto(Integer id, String pavadinimas, LygosTipas tipas, Integer maksimalusKomanduSkaicius,
                          KeitimuLangoBusena keitimuBusena, SaukimoBusena saukimoBusena, LocalDate sukurimoData,
@@ -65,7 +67,8 @@ public class LygaController {
         }
         List<KomandaDto> lygosKomandos = komandos.findByLygaId(id).stream()
             .map(k -> new KomandaDto(k.getId(), k.getPavadinimas(), k.getVirtualiuTaskuSuma(),
-                k.getVietaTurnyrinejeLenteleje(), komandosZaidejai.countByVirtualiKomandaId(k.getId())))
+                k.getVietaTurnyrinejeLenteleje(), komandosZaidejai.countByVirtualiKomandaId(k.getId()),
+                k.getSavininkas() == null ? null : k.getSavininkas().getPrisijungimoVardas()))
             .toList();
         return ResponseEntity.ok(new LygosLangoDto(l.getId(), l.getPavadinimas(), l.getTipas(),
             l.getMaksimalusKomanduSkaicius(), l.getKeitimuBusena(), l.getSaukimoBusena(), l.getSukurimoData(),
