@@ -51,6 +51,16 @@ export default function ZaidejoProfilioLangas() {
 
   if (!zaidejas) return klaida ? <Alert severity="error">{klaida}</Alert> : null
 
+  // Realūs pelnyti taškai per rungtynes (virtualūs taškai skaičiuojami tik lygose pagal jų formulę)
+  const rungtynes = zaidejas.statistika.length
+  const pelnytuVidurkis =
+    rungtynes === 0
+      ? '—'
+      : (zaidejas.statistika.reduce((suma, s) => suma + (s.taskai ?? 0), 0) / rungtynes).toLocaleString('lt-LT', {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 2,
+        })
+
   return (
     <>
       <Typography variant="h5">{zaidejas.vardas}</Typography>
@@ -59,7 +69,7 @@ export default function ZaidejoProfilioLangas() {
         {zaidejas.marskineliuNumeris ?? '—'} · Sveikatos būklė: {tekstas(zaidejas.sveikatosBukle)}
       </Typography>
       <Typography>
-        Vid. virtualūs taškai: {zaidejas.vidurkis ?? '—'} · Sužaista rungtynių: {zaidejas.statistika.length}
+        Vid. pelnyti taškai: {pelnytuVidurkis} · Sužaista rungtynių: {rungtynes}
       </Typography>
       {klaida && (
         <Alert severity="error" sx={{ mt: 2 }}>

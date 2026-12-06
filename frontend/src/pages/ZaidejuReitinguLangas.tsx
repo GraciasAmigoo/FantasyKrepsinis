@@ -54,12 +54,25 @@ function taskai(vidurkis: number) {
   return vidurkis.toLocaleString('lt-LT', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
 }
 
+// Mažosios raidės be diakritikos: „Jokić“ -> „jokic“, kad paieška rastų ir be lietuviškų raidžių
+function beDiakritikos(tekstas: string) {
+  return tekstas.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('lt-LT')
+}
+
+// Paieška pagal vardą ir (ar) pavardę bet kuria tvarka („james lebron“ irgi randa)
+function atitinka(z: ZaidejoReitingas, ieskoma: string) {
+  if (!ieskoma) return true
+  const vardas = beDiakritikos(`${z.vardas ?? ''} ${z.pavarde ?? ''}`)
+  return ieskoma.split(/\s+/).every((zodis) => vardas.includes(zodis))
+}
+
 // «boundary» Žaidėjų reitingų langas: PA „Peržiūrėti žaidėjų reitingus“ (IS naudotojas)
 export default function ZaidejuReitinguLangas() {
   const { vartotojas } = useAuth()
   const navigate = useNavigate()
   const [pozicija, setPozicija] = useState('')
   const [komandosId, setKomandosId] = useState('')
+  const [paieska, setPaieska] = useState('')
   const [reitingai, setReitingai] = useState<Reitingai | null>(null)
   const [klaida, setKlaida] = useState('')
   const [puslapis, setPuslapis] = useState(0)
@@ -88,8 +101,11 @@ export default function ZaidejuReitinguLangas() {
 
   if (!vartotojas) return <Typography>Prisijunkite.</Typography>
 
+  // Paieška pagal vardą – čia pat, vieta (#) lieka tokia, kokia reitinge
   const zaidejai = reitingai?.zaidejai ?? []
-  const rodomi = zaidejai.slice(puslapis * EILUCIU_PUSLAPYJE, (puslapis + 1) * EILUCIU_PUSLAPYJE)
+  const ieskoma = beDiakritikos(paieska.trim())
+  const rasti = zaidejai.filter((z) => atitinka(z, ieskoma))
+  const rodomi = rasti.slice(puslapis * EILUCIU_PUSLAPYJE, (puslapis + 1) * EILUCIU_PUSLAPYJE)
 
   return (
     <>
@@ -111,6 +127,16 @@ export default function ZaidejuReitinguLangas() {
       {reitingai?.yraReitingu && (
         <>
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
+            <TextField
+              size="small"
+              label="Vardas arba pavardė"
+              value={paieska}
+              onChange={(e) => {
+                setPaieska(e.target.value)
+                setPuslapis(0)
+              }}
+              sx={{ minWidth: 240 }}
+            />
             <TextField
               select
               size="small"
@@ -165,13 +191,13 @@ export default function ZaidejuReitinguLangas() {
                     <TableCell colSpan={6}>Pagal pasirinktus filtrus žaidėjų nėra</TableCell>
                   </TableRow>
                 )}
+                {zaidejai.length > 0 && rasti.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={6}>Žaidėjų nerasta</TableCell>
+                  </TableRow>
+                )}
                 {rodomi.map((z) => (
-                  <TableRow
-                    key={z.id}
-                    hover
-                    sx={{ cursor: 'pointer' }}
-                    onClick={() => navigate(`/zaidejai/${z.id}`)}
-                  >
+                  <TableRow key={z.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/zaidejai/${z.id}`)}>
                     <TableCell>{z.vieta}</TableCell>
                     <TableCell>
                       {z.vardas} {z.pavarde}
@@ -184,10 +210,10 @@ export default function ZaidejuReitinguLangas() {
                 ))}
               </TableBody>
             </Table>
-            {zaidejai.length > EILUCIU_PUSLAPYJE && (
+            {rasti.length > EILUCIU_PUSLAPYJE && (
               <TablePagination
                 component="div"
-                count={zaidejai.length}
+                count={rasti.length}
                 page={puslapis}
                 onPageChange={(_, p) => setPuslapis(p)}
                 rowsPerPage={EILUCIU_PUSLAPYJE}
