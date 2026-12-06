@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
+  Button,
   Chip,
   MenuItem,
   Paper,
@@ -15,6 +16,7 @@ import {
 } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
 import { useAuth } from '../AuthContext'
+import { useLyga } from '../LygaContext'
 
 type Lyga = {
   id: number
@@ -54,16 +56,18 @@ function turoSavaite(pradzia: string) {
 export default function KomanduReitinguLangas() {
   const { vartotojas } = useAuth()
   const navigate = useNavigate()
-  const [lygosId, setLygosId] = useState('')
+  const { pasirinktaLyga, setPasirinktaLyga } = useLyga()
   const [reitingai, setReitingai] = useState<Reitingai | null>(null)
   const [klaida, setKlaida] = useState('')
 
-  // Pakeitus lygą reitingai užklausiami iš naujo (be lygos – pirmoji naudotojo lyga)
+  // Pakeitus lygą (bet kuriame dropdown) reitingai užklausiami iš naujo
   useEffect(() => {
     if (!vartotojas) return
     let atsaukta = false
     api
-      .get<Reitingai>('/reitingai/komandos', { params: { lygosId: lygosId || undefined } })
+      .get<Reitingai>('/reitingai/komandos', {
+        params: { lygosId: pasirinktaLyga || undefined },
+      })
       .then((res) => {
         if (atsaukta) return
         setReitingai(res.data)
@@ -75,7 +79,7 @@ export default function KomanduReitinguLangas() {
     return () => {
       atsaukta = true
     }
-  }, [vartotojas, lygosId])
+  }, [vartotojas, pasirinktaLyga])
 
   if (!vartotojas) return <Typography>Prisijunkite.</Typography>
 
@@ -102,8 +106,8 @@ export default function KomanduReitinguLangas() {
             select
             size="small"
             label="Lyga"
-            value={String(reitingai.lygosId ?? '')}
-            onChange={(e) => setLygosId(e.target.value)}
+            value={String(pasirinktaLyga || reitingai.lygosId || '')}
+            onChange={(e) => setPasirinktaLyga(Number(e.target.value))}
             sx={{ mt: 2, minWidth: 280 }}
           >
             {reitingai.lygos.map((l) => (
@@ -146,7 +150,22 @@ export default function KomanduReitinguLangas() {
                     <TableCell>{k.vieta}</TableCell>
                     <TableCell sx={{ fontWeight: k.mano ? 'bold' : undefined }}>
                       {k.pavadinimas}
-                      {k.mano && <Chip label="Jūsų komanda" size="small" color="primary" sx={{ ml: 1 }} />}
+                      {k.mano && (
+                        <>
+                          <Chip label="Jūsų komanda" size="small" color="primary" sx={{ ml: 1 }} />
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            sx={{ ml: 1 }}
+                            onClick={(e) => {
+                              e.stopPropagation() // kad nesuveiktų eilutės paspaudimas (/komandos/:id)
+                              navigate(`/komandos/${k.id}/redagavimas`)
+                            }}
+                          >
+                            Redaguoti
+                          </Button>
+                        </>
+                      )}
                     </TableCell>
                     <TableCell>{k.savininkas ?? '—'}</TableCell>
                     <TableCell align="right">{taskai(k.virtualiuTaskuSuma)}</TableCell>

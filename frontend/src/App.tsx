@@ -14,6 +14,7 @@ import {
   DialogActions
 } from '@mui/material'
 import { useAuth } from './AuthContext'
+import { useLyga } from './LygaContext'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
 
@@ -37,11 +38,9 @@ import KomandosPerziurosLangas from './pages/KomandosPerziurosLangas'
 import PokalbiuLangas from './pages/PokalbiuLangas'
 import NaujoPokalbioLangas from './pages/NaujoPokalbioLangas'
 import PokalbioLangas from './pages/PokalbioLangas'
-import LygosKomandosLangas from './pages/LygosKomandosLangas'
 
 import MainuLangas from './pages/MainuLangas'
 import MainuPasiulymoForma from './pages/MainuPasiulymoForma'
-
 
 import BlokavimoPuslapis from './pages/BlokavimoPuslapis'
 
@@ -53,11 +52,6 @@ import TaskuFormulesLangas from './pages/TaskuFormulesLangas'
 
 // Šaukimas (Rokas K.)
 import SaukimoLangas from './pages/SaukimoLangas'
-
-type Lyga = {
-  id: number
-  pavadinimas: string
-}
 
 type Bausmes = {
   blokas: {
@@ -71,36 +65,15 @@ type Bausmes = {
 
 export default function App() {
   const { vartotojas, atsijungti } = useAuth()
+  const { manoLygos, pasirinktaLyga, setPasirinktaLyga } = useLyga()
   const navigate = useNavigate()
 
-  const [manoLygos, setManoLygos] = useState<Lyga[]>([])
-  const [pasirinktaLyga, setPasirinktaLyga] = useState<number | ''>('')
   const [bausmes, setBausmes] = useState<Bausmes>({ blokas: null, ispejimai: [] })
 
   // Šias funkcijas matys tik paprasti naudotojai ir lygų administratoriai
   const galiMatytiLygas =
     vartotojas?.role === 'IS_NAUDOTOJAS' ||
     vartotojas?.role === 'LYGOS_ADMINISTRATORIUS'
-
-  useEffect(() => {
-    if (!vartotojas || !galiMatytiLygas) {
-      setManoLygos([])
-      setPasirinktaLyga('')
-      return
-    }
-
-    api.get('/lygos/mano')
-      .then(res => {
-        const lygos: Lyga[] = res.data
-        setManoLygos(lygos)
-        setPasirinktaLyga(lygos.length > 0 ? lygos[0].id : '')
-      })
-      .catch(error => {
-        console.error('Nepavyko gauti vartotojo lygų:', error)
-        setManoLygos([])
-        setPasirinktaLyga('')
-      })
-  }, [vartotojas, galiMatytiLygas])
 
   // Įspėjimai ir blokavimas
   const uzkrautiBausmes = useCallback(() => {
@@ -138,9 +111,7 @@ export default function App() {
   }
 
   async function paspaustaAtsijungti() {
-    await atsijungti()
-    setManoLygos([])
-    setPasirinktaLyga('')
+    await atsijungti() // LygaContext pats išsivalo, kai vartotojas tampa null
     setBausmes({ blokas: null, ispejimai: [] })
     navigate('/')
   }
@@ -237,11 +208,7 @@ export default function App() {
                     >
                       <Select
                         value={pasirinktaLyga}
-                        onChange={e => {
-                          const lygosId = Number(e.target.value)
-                          setPasirinktaLyga(lygosId)
-                          navigate(`/lygos/${lygosId}/komandos`)
-                        }}
+                        onChange={e => setPasirinktaLyga(Number(e.target.value))}
                       >
                         {manoLygos.map(lyga => (
                           <MenuItem key={lyga.id} value={lyga.id}>
@@ -252,18 +219,6 @@ export default function App() {
                     </FormControl>
                   )}
 
-                  <Button
-                    color="inherit"
-                    onClick={() => {
-                      if (pasirinktaLyga !== '') {
-                        navigate(`/lygos/${pasirinktaLyga}/komandos`)
-                      } else {
-                        navigate('/lygos')
-                      }
-                    }}
-                  >
-                    Lygos komandos
-                  </Button>
                   <Button
                     color="inherit"
                     onClick={() => {
@@ -363,13 +318,11 @@ export default function App() {
           <Route path="/pokalbiai/:id" element={<PokalbioLangas />} />
 
           {/* Lygos komandos */}
-          <Route path="/lygos/:id/komandos" element={<LygosKomandosLangas />} />
           <Route path="/komandos/:id" element={<KomandosPerziurosLangas />} />
 
           {/* Mainai */}
           <Route path="/lygos/:id/mainai" element={<MainuLangas />} />
           <Route path="/lygos/:id/mainai/nauji" element={<MainuPasiulymoForma />} />
-
 
           {/* Martyno G. dalis */}
           <Route path="/statistika" element={<StatistikosValdymoLangas />} />

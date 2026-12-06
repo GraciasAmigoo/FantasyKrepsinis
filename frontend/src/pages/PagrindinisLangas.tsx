@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -12,6 +11,9 @@ import {
 } from '@mui/material'
 import { api, tekstas } from '../api'
 import { useAuth } from '../AuthContext'
+import PrisijungimoForma from './PrisijungimoForma'
+import KomanduReitinguLangas from './KomanduReitinguLangas'
+import AdministruojamuLyguLangas from './AdministruojamuLyguLangas'
 
 type Lyga = {
   id: number
@@ -27,8 +29,8 @@ export default function PagrindinisLangas() {
   const [klaida, setKlaida] = useState('')
 
   const administratorius = vartotojas?.role === 'ADMINISTRATORIUS'
-  const lygosAdministratorius =
-    vartotojas?.role === 'LYGOS_ADMINISTRATORIUS'
+  const lygosAdministratorius = vartotojas?.role === 'LYGOS_ADMINISTRATORIUS'
+  const paprastasVartotojas = vartotojas?.role === 'IS_NAUDOTOJAS'
 
   useEffect(() => {
     if (!vartotojas || vartotojas.role !== 'ADMINISTRATORIUS') {
@@ -48,11 +50,7 @@ export default function PagrindinisLangas() {
   }, [vartotojas])
 
   if (!vartotojas) {
-    return (
-      <Typography>
-        Sveiki! Prisijunkite arba užsiregistruokite.
-      </Typography>
-    )
+    return <PrisijungimoForma />
   }
 
   return (
@@ -62,41 +60,22 @@ export default function PagrindinisLangas() {
       </Typography>
 
       <Typography color="text.secondary">
-        Rolė: {tekstas(vartotojas.role)}
+        Rolė: {paprastasVartotojas ? 'Vartotojas' : tekstas(vartotojas.role)}
       </Typography>
 
-      <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-        {administratorius && (
-          <Button
-            variant="contained"
-            component={Link}
-            to="/lygos/nauja"
-          >
+      {administratorius && (
+        <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+          <Button variant="contained" component={Link} to="/lygos/nauja">
             Sukurti lygą
           </Button>
-        )}
-
-        {(administratorius || lygosAdministratorius) && (
-          <Button
-            variant="outlined"
-            component={Link}
-            to="/administruojamos-lygos"
-          >
+          <Button variant="outlined" component={Link} to="/administruojamos-lygos">
             Administruojamos lygos
           </Button>
-        )}
-
-        {administratorius && (
-          <Button
-            variant="outlined"
-            component={Link}
-            to="/naudotojai"
-          >
+          <Button variant="outlined" component={Link} to="/naudotojai">
             Naudotojai
           </Button>
-        )}
-        
-      </Box>
+        </Box>
+      )}
 
       {administratorius && (
         <>
@@ -128,6 +107,18 @@ export default function PagrindinisLangas() {
             ))}
           </List>
         </>
+      )}
+
+      {paprastasVartotojas && (
+        <Box sx={{ mt: 3 }}>
+          <KomanduReitinguLangas />
+        </Box>
+      )}
+
+      {lygosAdministratorius && (
+        <Box sx={{ mt: 3 }}>
+          <AdministruojamuLyguLangas />
+        </Box>
       )}
     </>
   )
