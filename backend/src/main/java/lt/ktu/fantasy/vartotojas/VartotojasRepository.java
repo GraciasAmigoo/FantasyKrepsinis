@@ -8,6 +8,8 @@ public interface VartotojasRepository extends JpaRepository<Vartotojas, Integer>
 
     Optional<Vartotojas> findByPrisijungimoVardas(String prisijungimoVardas);
 
+    Optional<Vartotojas> findByElPastas(String elPastas);
+
     boolean existsByPrisijungimoVardas(String prisijungimoVardas);
 
     boolean existsByElPastas(String elPastas);
