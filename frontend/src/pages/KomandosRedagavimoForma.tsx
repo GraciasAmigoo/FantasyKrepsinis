@@ -40,6 +40,7 @@ type Komanda = {
   lygaId: number
   lyga: string
   keitimuLangas: string
+  saukimoBusena: string
   laisvosVietos: number
   sudetis: SudetiesZaidejas[]
   laisviAgentai: LaisvasAgentas[]
@@ -95,6 +96,7 @@ export default function KomandosRedagavimoForma() {
   if (!komanda) return klaida ? <Alert severity="error">{klaida}</Alert> : null
 
   const laisvi = komanda.laisviAgentai.filter((z) => !pozicija || z.pozicija === pozicija)
+  const saukimasBaigtas = komanda.saukimoBusena === 'PASIBAIGES'
 
   return (
     <>
@@ -106,6 +108,11 @@ export default function KomandosRedagavimoForma() {
       {klaida && (
         <Alert severity="error" sx={{ mt: 2 }}>
           {klaida}
+        </Alert>
+      )}
+      {!saukimasBaigtas && (
+        <Alert severity="info" sx={{ mt: 2 }}>
+          Komandos sudėties keisti dar negalima: pirmiausia turi pasibaigti pradinis šaukimas.
         </Alert>
       )}
 
@@ -132,7 +139,7 @@ export default function KomandosRedagavimoForma() {
               <TableCell>{z.vidurkis ?? '—'}</TableCell>
               <TableCell>{tekstas(z.busena)}</TableCell>
               <TableCell>
-                <Button size="small" color="error" onClick={() => setSalinamas(z)}>
+                <Button size="small" color="error" disabled={!saukimasBaigtas} onClick={() => setSalinamas(z)}>
                   Pašalinti
                 </Button>
               </TableCell>
@@ -180,7 +187,7 @@ export default function KomandosRedagavimoForma() {
               <TableCell>{z.realiKomanda}</TableCell>
               <TableCell>{z.vidurkis ?? '—'}</TableCell>
               <TableCell>
-                <Button size="small" onClick={() => prideti(z.zaidejasId)}>
+                <Button size="small" disabled={!saukimasBaigtas} onClick={() => prideti(z.zaidejasId)}>
                   + Pridėti
                 </Button>
               </TableCell>

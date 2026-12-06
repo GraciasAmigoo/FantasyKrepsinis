@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api } from './api'
 import { useAuth } from './AuthContext'
 
@@ -11,6 +11,8 @@ type LygaKontekstas = {
   manoLygos: Lyga[]
   pasirinktaLyga: number | ''
   setPasirinktaLyga: (id: number | '') => void
+  // Iš naujo gauna naudotojo lygas (pvz. po prisijungimo prie lygos); pasirinkti – kurią lygą pažymėti
+  perkrautiLygas: (pasirinkti?: number) => Promise<void>
 }
 
 const Kontekstas = createContext<LygaKontekstas | null>(null)
@@ -24,28 +26,37 @@ export function LygaProvider({ children }: { children: ReactNode }) {
     vartotojas?.role === 'IS_NAUDOTOJAS' ||
     vartotojas?.role === 'LYGOS_ADMINISTRATORIUS'
 
-  useEffect(() => {
-    if (!vartotojas || !galiMatytiLygas) {
-      setManoLygos([])
-      setPasirinktaLyga('')
-      return
-    }
-
-    api.get('/lygos/mano')
-      .then(res => {
+  const perkrautiLygas = useCallback(
+    async (pasirinkti?: number) => {
+      if (!vartotojas || !galiMatytiLygas) {
+        setManoLygos([])
+        setPasirinktaLyga('')
+        return
+      }
+      try {
+        const res = await api.get('/lygos/mano')
         const lygos: Lyga[] = res.data
         setManoLygos(lygos)
-        setPasirinktaLyga(lygos.length > 0 ? lygos[0].id : '')
-      })
-      .catch(error => {
+        if (pasirinkti !== undefined && lygos.some(l => l.id === pasirinkti)) {
+          setPasirinktaLyga(pasirinkti)
+        } else {
+          setPasirinktaLyga(lygos.length > 0 ? lygos[0].id : '')
+        }
+      } catch (error) {
         console.error('Nepavyko gauti vartotojo lygų:', error)
         setManoLygos([])
         setPasirinktaLyga('')
-      })
-  }, [vartotojas, galiMatytiLygas])
+      }
+    },
+    [vartotojas, galiMatytiLygas]
+  )
+
+  useEffect(() => {
+    perkrautiLygas()
+  }, [perkrautiLygas])
 
   return (
-    <Kontekstas.Provider value={{ manoLygos, pasirinktaLyga, setPasirinktaLyga }}>
+    <Kontekstas.Provider value={{ manoLygos, pasirinktaLyga, setPasirinktaLyga, perkrautiLygas }}>
       {children}
     </Kontekstas.Provider>
   )

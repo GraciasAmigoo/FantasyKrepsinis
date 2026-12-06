@@ -3,6 +3,7 @@ package lt.ktu.fantasy.komanda;
 import lt.ktu.fantasy.klasifikatoriai.BusenaKomandoje;
 import lt.ktu.fantasy.klasifikatoriai.KeitimuLangoBusena;
 import lt.ktu.fantasy.klasifikatoriai.Pozicija;
+import lt.ktu.fantasy.klasifikatoriai.SaukimoBusena;
 import lt.ktu.fantasy.klasifikatoriai.SveikatosBukle;
 import lt.ktu.fantasy.zaidejas.Zaidejas;
 import lt.ktu.fantasy.zaidejas.ZaidejasRepository;
@@ -25,10 +26,17 @@ public class ZaidejuPridejimoValdiklis {
 
     static final String TIK_SAVO = "Galite redaguoti tik savo komandą";
 
+    static final String SAUKIMAS_NEBAIGTAS = "Komandos keisti negalima: pradinis šaukimas dar nebaigtas";
+
     // Komandos sudėtį keičia tik jos savininkas – IS naudotojas savo komandoje (ataskaitos 2.1 skyrius)
     static boolean arSavininkas(VirtualiKomanda k, Principal principal) {
         return k.getSavininkas() != null && principal != null
-            && k.getSavininkas().getPrisijungimoVardas().equals(principal.getName());
+                && k.getSavininkas().getPrisijungimoVardas().equals(principal.getName());
+    }
+
+    // Komandos sudėtis keičiama tik pasibaigus pradiniam šaukimui (jis vyksta vieną kartą per sezoną)
+    static boolean saukimasBaigtas(VirtualiKomanda k) {
+        return k.getLyga() != null && k.getLyga().getSaukimoBusena() == SaukimoBusena.PASIBAIGES;
     }
 
     private final VirtualiKomandaRepository komandos;
@@ -50,8 +58,8 @@ public class ZaidejuPridejimoValdiklis {
     record LaisvasAgentas(Integer zaidejasId, String vardas, Pozicija pozicija, Float vidurkis, String realiKomanda) {}
 
     record KomandosRedagavimas(Integer id, String pavadinimas, Integer lygaId, String lyga,
-                               KeitimuLangoBusena keitimuLangas, Boolean arBlokuota, int laisvosVietos,
-                               List<SudetiesZaidejas> sudetis, List<LaisvasAgentas> laisviAgentai) {}
+                               KeitimuLangoBusena keitimuLangas, SaukimoBusena saukimoBusena, Boolean arBlokuota,
+                               int laisvosVietos, List<SudetiesZaidejas> sudetis, List<LaisvasAgentas> laisviAgentai) {}
 
     record PridejimasRequest(Integer zaidejasId) {}
 
@@ -72,23 +80,23 @@ public class ZaidejuPridejimoValdiklis {
             return ResponseEntity.status(403).body(TIK_SAVO);
         }
         List<SudetiesZaidejas> sudetis = komandosZaidejai.findByVirtualiKomandaId(id).stream()
-            .map(kz -> new SudetiesZaidejas(kz.getId(), kz.getZaidejas().getId(), vardas(kz.getZaidejas()),
-                kz.getZaidejas().getPozicija(), kz.getZaidejas().getVirtualiuTaskuVidurkis(), kz.getKapitonas(), kz.getBusena()))
-            .toList();
+                .map(kz -> new SudetiesZaidejas(kz.getId(), kz.getZaidejas().getId(), vardas(kz.getZaidejas()),
+                        kz.getZaidejas().getPozicija(), kz.getZaidejas().getVirtualiuTaskuVidurkis(), kz.getKapitonas(), kz.getBusena()))
+                .toList();
 
         // Laisvas agentas – žaidėjas, kurio neturi nė viena šios lygos komanda
         Set<Integer> paimti = komandosZaidejai.findByVirtualiKomandaLygaId(k.getLyga().getId()).stream()
-            .map(kz -> kz.getZaidejas().getId())
-            .collect(Collectors.toSet());
+                .map(kz -> kz.getZaidejas().getId())
+                .collect(Collectors.toSet());
         List<LaisvasAgentas> laisviAgentai = zaidejai.findAll().stream()
-            .filter(z -> !paimti.contains(z.getId()))
-            .map(z -> new LaisvasAgentas(z.getId(), vardas(z), z.getPozicija(), z.getVirtualiuTaskuVidurkis(),
-                z.getRealiKomanda().getPavadinimas()))
-            .toList();
+                .filter(z -> !paimti.contains(z.getId()))
+                .map(z -> new LaisvasAgentas(z.getId(), vardas(z), z.getPozicija(), z.getVirtualiuTaskuVidurkis(),
+                        z.getRealiKomanda().getPavadinimas()))
+                .toList();
 
         return ResponseEntity.ok(new KomandosRedagavimas(k.getId(), k.getPavadinimas(), k.getLyga().getId(),
-            k.getLyga().getPavadinimas(), k.getLyga().getKeitimuBusena(), k.getArBlokuota(),
-            KOMANDOS_DYDIS - sudetis.size(), sudetis, laisviAgentai));
+                k.getLyga().getPavadinimas(), k.getLyga().getKeitimuBusena(), k.getLyga().getSaukimoBusena(),
+                k.getArBlokuota(), KOMANDOS_DYDIS - sudetis.size(), sudetis, laisviAgentai));
     }
 
     // Komandos redagavimo forma / Žaidėjo profilio langas: „Pridėti“
@@ -101,6 +109,9 @@ public class ZaidejuPridejimoValdiklis {
         }
         if (!arSavininkas(k, principal)) {
             return ResponseEntity.status(403).body(TIK_SAVO);
+        }
+        if (!saukimasBaigtas(k)) {
+            return ResponseEntity.badRequest().body(SAUKIMAS_NEBAIGTAS);
         }
         if (k.getLyga().getKeitimuBusena() != KeitimuLangoBusena.ATIDARYTAS || Boolean.TRUE.equals(k.getArBlokuota())) {
             return ResponseEntity.badRequest().body("Komandos keisti negalima: keitimų langas uždarytas arba komanda užblokuota");
@@ -132,12 +143,12 @@ public class ZaidejuPridejimoValdiklis {
             return ResponseEntity.notFound().build();
         }
         List<Statistika> statistika = statistikos.findByZaidejasIdOrderByRungtyniuDataDesc(id).stream()
-            .map(s -> new Statistika(s.getRungtyniuData(), s.getTaskai(), s.getAtkovotiKamuoliai(),
-                s.getRezultatyvusPerdavimai(), s.getPerimtiKamuoliai(), s.getKlaidos(), s.getBlokai(), s.getPrazangos()))
-            .toList();
+                .map(s -> new Statistika(s.getRungtyniuData(), s.getTaskai(), s.getAtkovotiKamuoliai(),
+                        s.getRezultatyvusPerdavimai(), s.getPerimtiKamuoliai(), s.getKlaidos(), s.getBlokai(), s.getPrazangos()))
+                .toList();
         return ResponseEntity.ok(new ZaidejoProfilis(z.getId(), vardas(z), z.getPozicija(),
-            z.getRealiKomanda().getPavadinimas(), z.getMarskineliuNumeris(), z.getSveikatosBukle(),
-            z.getVirtualiuTaskuVidurkis(), statistika));
+                z.getRealiKomanda().getPavadinimas(), z.getMarskineliuNumeris(), z.getSveikatosBukle(),
+                z.getVirtualiuTaskuVidurkis(), statistika));
     }
 
     private static String vardas(Zaidejas z) {

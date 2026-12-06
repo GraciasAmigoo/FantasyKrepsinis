@@ -21,7 +21,7 @@ import { api } from './api'
 import PagrindinisLangas from './pages/PagrindinisLangas'
 import PrisijungimoForma from './pages/PrisijungimoForma'
 import RegistracijosForma from './pages/RegistracijosForma'
-
+import PrisijungimoPrieLygosLangas from './pages/PrisijungimoPrieLygosLangas'
 // Dovydo R. dalis
 import PaskyrosAutentifikavimoLangas from './pages/PaskyrosAutentifikavimoLangas'
 import KodoIvedimoLangas from './pages/KodoIvedimoLangas'
@@ -174,16 +174,15 @@ export default function App() {
 
           {vartotojas ? (
             <>
-              {galiMatytiLygas && (
-                <>
-                  <Button
+            <Button
                     color="inherit"
                     component={Link}
                     to="/pokalbiai"
                   >
                     Pokalbiai
                   </Button>
-
+              {galiMatytiLygas && (
+                <>
                   {manoLygos.length === 0 ? (
                     <Button
                       color="inherit"
@@ -246,14 +245,17 @@ export default function App() {
                 </>
               )}
 
-              {/* Martyno G. dalis: komandų ir žaidėjų reitingai (visiems prisijungusiems) */}
-              <Button color="inherit" component={Link} to="/reitingai/komandos">
-                Komandų reitingai
-              </Button>
+              {/* Martyno G. dalis: komandų ir žaidėjų reitingai */}
+              {vartotojas.role !== 'ADMINISTRATORIUS' && (
+                <Button color="inherit" component={Link} to="/reitingai/komandos">
+                  Komandų reitingai
+                </Button>
+              )}
+              
               <Button color="inherit" component={Link} to="/reitingai/zaidejai">
                 Žaidėjų reitingai
               </Button>
-
+              
               {/* Martyno G. dalis: administratoriaus statistikos valdymas */}
               {vartotojas.role === 'ADMINISTRATORIUS' && (
                 <Button color="inherit" component={Link} to="/statistika">
@@ -304,6 +306,8 @@ export default function App() {
           <Route path="/autentifikavimas" element={<PaskyrosAutentifikavimoLangas />} />
           <Route path="/kodas" element={<KodoIvedimoLangas />} />
           <Route path="/lygos/nauja" element={<LygosKurimoForma />} />
+          <Route path="/lygos" element={<PrisijungimoPrieLygosLangas />} />
+          <Route path="/lygos/prisijungti" element={<PrisijungimoPrieLygosLangas />} />
           <Route path="/administruojamos-lygos" element={<AdministruojamuLyguLangas />} />
           <Route path="/lygos/:id" element={<LygosLangas />} />
           <Route path="/lygos/:id/redagavimas" element={<LygosRedagavimoLangas />} />
