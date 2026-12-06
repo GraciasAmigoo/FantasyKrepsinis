@@ -232,7 +232,6 @@ export default function App() {
 
               {galiMatytiLygas && (
                 <>
-                  {manoLygos.length === 0 ? (
                     <Button
                       color="inherit"
                       component={Link}
@@ -240,7 +239,7 @@ export default function App() {
                     >
                       Prisijunkite prie lygos
                     </Button>
-                  ) : (
+
                     <FormControl
                       size="small"
                       sx={{
@@ -268,7 +267,7 @@ export default function App() {
                         })}
                       </Select>
                     </FormControl>
-                  )}
+                  
 
                   {/* Ženkliukas rodo visų lygų sumą, o pasirinktos lygos skaičius matomas lygų sąraše */}
 
