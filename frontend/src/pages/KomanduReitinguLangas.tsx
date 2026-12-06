@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Alert,
+  Chip,
+  MenuItem,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from '@mui/material'
+import { api, klaidosTekstas } from '../api'
+import { useAuth } from '../AuthContext'
+
+type Lyga = {
+  id: number
+  pavadinimas: string
+}
+
+type KomandosReitingas = {
+  vieta: number
+  id: number
+  pavadinimas: string
+  savininkas: string | null
+  mano: boolean
+  virtualiuTaskuSuma: number
+  paskutinioTuroTaskai: number | null
+}
+
+type Reitingai = {
+  lygos: Lyga[]
+  lygosId: number | null
+  paskutinioTuroPradzia: string | null
+  komandos: KomandosReitingas[]
+}
+
+function taskai(reiksme: number | null) {
+  if (reiksme == null) return '—'
+  return reiksme.toLocaleString('lt-LT', { maximumFractionDigits: 2 })
+}
+
+// Turo savaitė: pirmadienis–sekmadienis
+function turoSavaite(pradzia: string) {
+  const pabaiga = new Date(pradzia)
+  pabaiga.setDate(pabaiga.getDate() + 6)
+  return `${pradzia} – ${pabaiga.toISOString().slice(0, 10)}`
+}
+
+// «boundary» Komandų reitingų langas: PA „Peržiūrėti komandų reitingus“ (IS naudotojas)
+export default function KomanduReitinguLangas() {
+  const { vartotojas } = useAuth()
+  const navigate = useNavigate()
+  const [lygosId, setLygosId] = useState('')
+  const [reitingai, setReitingai] = useState<Reitingai | null>(null)
+  const [klaida, setKlaida] = useState('')
+
+  // Pakeitus lygą reitingai užklausiami iš naujo (be lygos – pirmoji naudotojo lyga)
+  useEffect(() => {
+    if (!vartotojas) return
+    let atsaukta = false
+    api
+      .get<Reitingai>('/reitingai/komandos', { params: { lygosId: lygosId || undefined } })
+      .then((res) => {
+        if (atsaukta) return
+        setReitingai(res.data)
+        setKlaida('')
+      })
+      .catch((e) => {
+        if (!atsaukta) setKlaida(klaidosTekstas(e))
+      })
+    return () => {
+      atsaukta = true
+    }
+  }, [vartotojas, lygosId])
+
+  if (!vartotojas) return <Typography>Prisijunkite.</Typography>
+
+  return (
+    <>
+      <Typography variant="h5">Komandų reitingai</Typography>
+      <Typography color="text.secondary">Komandos surikiuotos pagal virtualių taškų sumą</Typography>
+
+      {klaida && (
+        <Alert severity="error" sx={{ mt: 2 }}>
+          {klaida}
+        </Alert>
+      )}
+
+      {reitingai && reitingai.lygos.length === 0 && (
+        <Alert severity="info" sx={{ mt: 2 }}>
+          Nedalyvaujate nė vienoje lygoje
+        </Alert>
+      )}
+
+      {reitingai && reitingai.lygos.length > 0 && (
+        <>
+          <TextField
+            select
+            size="small"
+            label="Lyga"
+            value={String(reitingai.lygosId ?? '')}
+            onChange={(e) => setLygosId(e.target.value)}
+            sx={{ mt: 2, minWidth: 280 }}
+          >
+            {reitingai.lygos.map((l) => (
+              <MenuItem key={l.id} value={String(l.id)}>
+                {l.pavadinimas}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          <Typography color="text.secondary" sx={{ mt: 2 }}>
+            Paskutinis turas:{' '}
+            {reitingai.paskutinioTuroPradzia ? turoSavaite(reitingai.paskutinioTuroPradzia) : 'dar nesužaistas'}
+          </Typography>
+
+          <Paper variant="outlined" sx={{ mt: 1 }}>
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Vieta</TableCell>
+                  <TableCell>Komanda</TableCell>
+                  <TableCell>Savininkas</TableCell>
+                  <TableCell align="right">Virtualių taškų suma</TableCell>
+                  <TableCell align="right">Paskutinis turas</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {reitingai.komandos.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5}>Lygoje dar nėra komandų</TableCell>
+                  </TableRow>
+                )}
+                {reitingai.komandos.map((k) => (
+                  <TableRow
+                    key={k.id}
+                    hover
+                    selected={k.mano}
+                    sx={{ cursor: 'pointer' }}
+                    onClick={() => navigate(`/komandos/${k.id}`)}
+                  >
+                    <TableCell>{k.vieta}</TableCell>
+                    <TableCell sx={{ fontWeight: k.mano ? 'bold' : undefined }}>
+                      {k.pavadinimas}
+                      {k.mano && <Chip label="Jūsų komanda" size="small" color="primary" sx={{ ml: 1 }} />}
+                    </TableCell>
+                    <TableCell>{k.savininkas ?? '—'}</TableCell>
+                    <TableCell align="right">{taskai(k.virtualiuTaskuSuma)}</TableCell>
+                    <TableCell align="right">{taskai(k.paskutinioTuroTaskai)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Paper>
+        </>
+      )}
+    </>
+  )
+}

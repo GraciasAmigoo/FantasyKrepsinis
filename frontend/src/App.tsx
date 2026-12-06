@@ -48,6 +48,7 @@ import BlokavimoPuslapis from './pages/BlokavimoPuslapis'
 // Martyno G. dalis
 import StatistikosValdymoLangas from './pages/StatistikosValdymoLangas'
 import ZaidejuReitinguLangas from './pages/ZaidejuReitinguLangas'
+import KomanduReitinguLangas from './pages/KomanduReitinguLangas'
 import TaskuFormulesLangas from './pages/TaskuFormulesLangas'
 
 // Šaukimas (Rokas K.)
@@ -290,7 +291,10 @@ export default function App() {
                 </>
               )}
 
-              {/* Martyno G. dalis: žaidėjų reitingai (visiems prisijungusiems) */}
+              {/* Martyno G. dalis: komandų ir žaidėjų reitingai (visiems prisijungusiems) */}
+              <Button color="inherit" component={Link} to="/reitingai/komandos">
+                Komandų reitingai
+              </Button>
               <Button color="inherit" component={Link} to="/reitingai/zaidejai">
                 Žaidėjų reitingai
               </Button>
@@ -370,6 +374,7 @@ export default function App() {
           {/* Martyno G. dalis */}
           <Route path="/statistika" element={<StatistikosValdymoLangas />} />
           <Route path="/reitingai/zaidejai" element={<ZaidejuReitinguLangas />} />
+          <Route path="/reitingai/komandos" element={<KomanduReitinguLangas />} />
           <Route path="/lygos/:id/formule" element={<TaskuFormulesLangas />} />
 
           {/* Šaukimas */}

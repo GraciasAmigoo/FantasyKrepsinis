@@ -153,6 +153,54 @@ public class TaskuSkaiciavimoService {
         }
     }
 
+    // Paskutinis lygos turas: pradzia – savaitės pirmadienis (null, jei po lygos sukūrimo rungtynių nebuvo),
+    // komanduTaskai – kiek virtualių taškų kiekviena komanda surinko tą savaitę
+    public record PaskutinisTuras(LocalDate pradzia, Map<Integer, Double> komanduTaskai) {}
+
+    // Paskutinis turas – savaitė, kurioje sužaistos naujausios rungtynės po lygos sukūrimo. Taškai skaičiuojami
+    // pagal lygos formulę ir dabartinį starto penketą (ankstesnių sudėčių DB nesaugo).
+    @Transactional(readOnly = true)
+    public PaskutinisTuras paskutinisTuras(Integer lygosId) {
+        Object[] lyga = em.createQuery("""
+                SELECT l.sukurimoData, t FROM Lyga l LEFT JOIN l.skaiciavimoTaisykles t WHERE l.id = :id""",
+                Object[].class)
+            .setParameter("id", lygosId)
+            .getSingleResult();
+        LocalDate sukurta = lyga[0] == null ? SENIAI : (LocalDate) lyga[0];
+        SkaiciavimoTaisykles t = lyga[1] == null ? numatytosTaisykles() : (SkaiciavimoTaisykles) lyga[1];
+
+        LocalDate naujausios = em.createQuery(
+                "SELECT MAX(s.rungtyniuData) FROM ZaidejoStatistika s WHERE s.rungtyniuData >= :nuo", LocalDate.class)
+            .setParameter("nuo", sukurta)
+            .getSingleResult();
+        if (naujausios == null) {
+            return new PaskutinisTuras(null, Map.of());
+        }
+        LocalDate pradzia = turoPradzia(naujausios);
+        LocalDate nuo = pradzia.isBefore(sukurta) ? sukurta : pradzia;
+
+        // [komandos id, žaidėjo id]
+        List<Object[]> startoPenketai = em.createQuery("""
+                SELECT kz.virtualiKomanda.id, kz.zaidejas.id FROM KomandosZaidejas kz
+                WHERE kz.virtualiKomanda.lyga.id = :id AND kz.busena = :busena""", Object[].class)
+            .setParameter("id", lygosId)
+            .setParameter("busena", BusenaKomandoje.STARTO_PENKETO_ZAIDEJAS)
+            .getResultList();
+        Set<Integer> zaidejuIds = startoPenketai.stream().map(r -> (Integer) r[1]).collect(Collectors.toSet());
+        Map<Integer, Double> zaidejoTaskai = new HashMap<>();
+        if (!zaidejuIds.isEmpty()) {
+            for (ZaidejoStatistika s : statistikos.findByZaidejasIdInAndRungtyniuDataGreaterThanEqual(zaidejuIds, nuo)) {
+                zaidejoTaskai.merge(s.getZaidejas().getId(), vienuRungtyniuTaskai(s, t), Double::sum);
+            }
+        }
+        Map<Integer, Double> komanduTaskai = new HashMap<>();
+        for (Object[] r : startoPenketai) {
+            komanduTaskai.merge((Integer) r[0], zaidejoTaskai.getOrDefault((Integer) r[1], 0.0), Double::sum);
+        }
+        komanduTaskai.replaceAll((k, v) -> Math.round(v * 100) / 100.0);
+        return new PaskutinisTuras(pradzia, komanduTaskai);
+    }
+
     private static double sk(Number n) {
         return n == null ? 0 : n.doubleValue();
     }
