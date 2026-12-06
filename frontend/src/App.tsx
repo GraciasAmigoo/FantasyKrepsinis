@@ -1,6 +1,7 @@
-import { Routes, Route, Link, useNavigate } from 'react-router-dom'
+import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   AppBar,
+  Badge,
   Toolbar,
   Typography,
   Button,
@@ -67,13 +68,21 @@ export default function App() {
   const { vartotojas, atsijungti } = useAuth()
   const { manoLygos, pasirinktaLyga, setPasirinktaLyga } = useLyga()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [bausmes, setBausmes] = useState<Bausmes>({ blokas: null, ispejimai: [] })
+  const [naujosZinutes, setNaujosZinutes] = useState(0)
+  const [mainaiPagalLyga, setMainaiPagalLyga] = useState<Record<string, number>>({})
 
   // Šias funkcijas matys tik paprasti naudotojai ir lygų administratoriai
   const galiMatytiLygas =
     vartotojas?.role === 'IS_NAUDOTOJAS' ||
     vartotojas?.role === 'LYGOS_ADMINISTRATORIUS'
+
+  // Aktyvūs mainų pasiūlymai pasirinktoje lygoje ir visose lygose
+  const naujiMainai =
+    pasirinktaLyga !== '' ? mainaiPagalLyga[String(pasirinktaLyga)] ?? 0 : 0
+  const mainaiViso = Object.values(mainaiPagalLyga).reduce((s, n) => s + n, 0)
 
   // Įspėjimai ir blokavimas
   const uzkrautiBausmes = useCallback(() => {
@@ -99,6 +108,39 @@ export default function App() {
     }
   }, [vartotojas, uzkrautiBausmes])
 
+  // Neperskaitytos žinutės ir aktyvūs mainai
+  const uzkrautiPranesimus = useCallback(() => {
+    api.get('/pokalbiai/neperskaitytos')
+      .then(res => setNaujosZinutes(res.data.kiekis ?? 0))
+      .catch(() => { /* ignoruojame */ })
+
+    api.get('/mainai/aktyvus')
+      .then(res => setMainaiPagalLyga(res.data ?? {}))
+      .catch(() => { /* ignoruojame */ })
+  }, [])
+
+  useEffect(() => {
+    if (!vartotojas) {
+      setNaujosZinutes(0)
+      setMainaiPagalLyga({})
+      return
+    }
+
+    uzkrautiPranesimus()                                       // iškart prisijungus
+    const laikmatis = setInterval(uzkrautiPranesimus, 15000)   // kas 15 s
+    window.addEventListener('pranesimai', uzkrautiPranesimus)  // kai langai praneša apie pasikeitimus
+
+    return () => {
+      clearInterval(laikmatis)
+      window.removeEventListener('pranesimai', uzkrautiPranesimus)
+    }
+  }, [vartotojas, uzkrautiPranesimus])
+
+  // Perkrauname skaičius ir pasikeitus puslapiui (atidarius pokalbį, atsakius į mainus)
+  useEffect(() => {
+    if (vartotojas) uzkrautiPranesimus()
+  }, [location.pathname, vartotojas, uzkrautiPranesimus])
+
   async function supratau() {
     const pirmas = bausmes.ispejimai[0]
     if (!pirmas) return
@@ -113,6 +155,8 @@ export default function App() {
   async function paspaustaAtsijungti() {
     await atsijungti() // LygaContext pats išsivalo, kai vartotojas tampa null
     setBausmes({ blokas: null, ispejimai: [] })
+    setNaujosZinutes(0)
+    setMainaiPagalLyga({})
     navigate('/')
   }
 
@@ -174,13 +218,18 @@ export default function App() {
 
           {vartotojas ? (
             <>
-            <Button
-                    color="inherit"
-                    component={Link}
-                    to="/pokalbiai"
-                  >
-                    Pokalbiai
-                  </Button>
+              {/* Pokalbiai matomi visoms rolėms, įskaitant administratorių */}
+              <Badge
+                badgeContent={naujosZinutes}
+                color="error"
+                max={99}
+                sx={{ mr: 2 }}
+              >
+                <Button color="inherit" component={Link} to="/pokalbiai">
+                  Pokalbiai
+                </Button>
+              </Badge>
+
               {galiMatytiLygas && (
                 <>
                   {manoLygos.length === 0 ? (
@@ -209,27 +258,33 @@ export default function App() {
                         value={pasirinktaLyga}
                         onChange={e => setPasirinktaLyga(Number(e.target.value))}
                       >
-                        {manoLygos.map(lyga => (
-                          <MenuItem key={lyga.id} value={lyga.id}>
-                            {lyga.pavadinimas}
-                          </MenuItem>
-                        ))}
+                        {manoLygos.map(lyga => {
+                          const nauji = mainaiPagalLyga[String(lyga.id)] ?? 0
+                          return (
+                            <MenuItem key={lyga.id} value={lyga.id}>
+                              {lyga.pavadinimas}
+                            </MenuItem>
+                          )
+                        })}
                       </Select>
                     </FormControl>
                   )}
 
-                  <Button
-                    color="inherit"
-                    onClick={() => {
-                      if (pasirinktaLyga !== '') {
-                        navigate(`/lygos/${pasirinktaLyga}/mainai`)
-                      } else {
-                        navigate('/lygos')
-                      }
-                    }}
-                  >
-                    Mainai
-                  </Button>
+                  {/* Ženkliukas rodo visų lygų sumą, o pasirinktos lygos skaičius matomas lygų sąraše */}
+
+                    <Button
+                      color="inherit"
+                      onClick={() => {
+                        if (pasirinktaLyga !== '') {
+                          navigate(`/lygos/${pasirinktaLyga}/mainai`)
+                        } else {
+                          navigate('/lygos')
+                        }
+                      }}
+                    >
+                      Mainai{naujiMainai > 0 && mainaiViso !== naujiMainai ? ` (${naujiMainai})` : ''}
+                    </Button>
+
                   <Button
                     color="inherit"
                     onClick={() => {
@@ -251,11 +306,11 @@ export default function App() {
                   Komandų reitingai
                 </Button>
               )}
-              
+
               <Button color="inherit" component={Link} to="/reitingai/zaidejai">
                 Žaidėjų reitingai
               </Button>
-              
+
               {/* Martyno G. dalis: administratoriaus statistikos valdymas */}
               {vartotojas.role === 'ADMINISTRATORIUS' && (
                 <Button color="inherit" component={Link} to="/statistika">

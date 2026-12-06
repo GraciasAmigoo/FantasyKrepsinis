@@ -12,6 +12,7 @@ type Mainai = {
   atsakymoData: string | null
   siulytojas: string
   gavejas: string
+  perziureta: boolean
   siulomiZaidejai: Zaidejas[]
   norimiZaidejai: Zaidejas[]
 }
@@ -31,10 +32,24 @@ export default function MainuLangas() {
   const { id: lygosId } = useParams()
   const [duomenys, setDuomenys] = useState<Atsakymas>({ pasiulyti: [], gauti: [] })
   const [klaida, setKlaida] = useState('')
+  // Pasiūlymai, kurie šį kartą buvo atidaryti pirmą kartą (žyma „Naujas“ lieka, kol esame lange)
+  const [naujiIds, setNaujiIds] = useState<number[]>([])
 
   const uzkrauti = useCallback(() => {
     api.get(`/mainai/lyga/${lygosId}/mano`)
-      .then(res => { setDuomenys(res.data); setKlaida('') })
+      .then(res => {
+        const atsakymas: Atsakymas = res.data
+        setDuomenys(atsakymas)
+        setKlaida('')
+
+        const nauji = atsakymas.gauti.filter(m => !m.perziureta).map(m => m.id)
+        if (nauji.length > 0) {
+          setNaujiIds(prev => Array.from(new Set([...prev, ...nauji])))
+        }
+
+        // Serveris pasiūlymus pažymėjo kaip peržiūrėtus – atnaujiname viršutinės juostos ženkliukus
+        window.dispatchEvent(new Event('pranesimai'))
+      })
       .catch(() => setKlaida('Nepavyko gauti mainų.'))
   }, [lygosId])
 
@@ -96,7 +111,12 @@ export default function MainuLangas() {
           <Paper key={m.id} sx={{ p: 2 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography fontWeight="bold">Siūlo: {m.siulytojas}</Typography>
-              <Chip label={m.busena} color={spalva(m.busena) as any} size="small" />
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                {naujiIds.includes(m.id) && (
+                  <Chip label="Naujas" color="error" size="small" />
+                )}
+                <Chip label={m.busena} color={spalva(m.busena) as any} size="small" />
+              </Box>
             </Box>
             <Typography>Jums siūlo: {vardai(m.siulomiZaidejai)}</Typography>
             <Typography>Prašo iš jūsų: {vardai(m.norimiZaidejai)}</Typography>

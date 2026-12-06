@@ -160,6 +160,11 @@ public class PokalbiuService {
         List<PokalbiuLangas> visiPokalbiai =
                 zinutes.rastiPokalbiusPagalVartotoja(vartotojas.getId());
 
+        java.util.Map<Integer, Long> neperskaitytos = new java.util.HashMap<>();
+        for (Object[] r : zinutes.skaiciuotiNeperskaitytas(vartotojas.getId())) {
+            neperskaitytos.put((Integer) r[0], (Long) r[1]);
+        }
+
         return visiPokalbiai.stream().map(p -> {
 
             List<Zinute> pokalbioZinutes =
@@ -203,7 +208,8 @@ public class PokalbiuService {
             return new PokalbisDto(
                     p.getId(),
                     pavadinimas,
-                    p.getPradziosData()
+                    p.getPradziosData(),
+                    neperskaitytos.getOrDefault(p.getId(), 0L).intValue()
             );
 
         }).toList();
@@ -213,7 +219,8 @@ public class PokalbiuService {
     public record PokalbisDto(
             Integer id,
             String pavadinimas,
-            LocalDate pradziosData
+            LocalDate pradziosData,
+            int neperskaitytos
     ) {}
 
     // Konkretaus pokalbio žinučių gavimas
@@ -266,8 +273,10 @@ public class PokalbiuService {
             ));
         }
 
-        return List.copyOf(unikalios.values());
-    }
+        // Atidarius pokalbį, žinutės, skirtos šiam vartotojui, tampa perskaitytos
+        zinutes.pazymetiPerziuretas(pokalbioId, vartotojas.getId());
+
+        return List.copyOf(unikalios.values());    }
 
     // Naujos žinutės siuntimas esamame pokalbyje
     @Transactional
@@ -339,6 +348,15 @@ public class PokalbiuService {
 
             zinutes.save(nauja);
         }
+    }
+    // Neperskaitytų žinučių skaičius visuose pokalbiuose
+    public long gautiNeperskaitytuSkaiciu(String prisijungimoVardas) {
+        Vartotojas vartotojas = vartotojai
+                .findByPrisijungimoVardas(prisijungimoVardas)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Vartotojas nerastas"));
+
+        return zinutes.countByGavejas_IdAndPerziuretaFalse(vartotojas.getId());
     }
 
     // Užklausos ir atsakymo objektai

@@ -35,4 +35,7 @@ public class Zinute {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_Vartotojasid_Vartotojas1")
     private Vartotojas siuntejas;
+
+    @Column(name = "Perziureta", nullable = false)
+    private boolean perziureta = false;
 }
