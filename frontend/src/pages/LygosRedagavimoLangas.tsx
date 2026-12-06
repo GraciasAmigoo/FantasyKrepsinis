@@ -130,6 +130,10 @@ export default function LygosRedagavimoLangas() {
       <Button type="submit" variant="contained" sx={{ mt: 2, mr: 1 }}>
         Išsaugoti pakeitimus
       </Button>
+      {/* Martyno G. dalis: Taškų formulės langas */}
+      <Button variant="outlined" sx={{ mt: 2, mr: 1 }} component={Link} to={`/lygos/${id}/formule`}>
+        Keisti taškų formulę
+      </Button>
       <Button sx={{ mt: 2 }} component={Link} to="/administruojamos-lygos">
         Atšaukti
       </Button>
