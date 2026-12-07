@@ -16,6 +16,8 @@ import {
 } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
 import { useAuth } from '../AuthContext'
+import { PuslapioAntraste, Skydelis } from '../components/Isdestymas'
+import { antrastesSriftas } from '../theme'
 
 type Atnaujinimas = {
   id: number
@@ -130,27 +132,25 @@ export default function StatistikosValdymoLangas() {
 
   return (
     <>
-      <Typography variant="h5">Statistikos valdymas</Typography>
-      <Typography color="text.secondary">Statistika atnaujinama automatiškai kas 6 valandas</Typography>
+      <PuslapioAntraste
+        pavadinimas="Statistikos valdymas"
+        aprasas="Statistika atnaujinama automatiškai kas 6 valandas"
+        desine={
+          <Button variant="contained" onClick={atnaujinti} disabled={busena.vyksta || !busena.apiRaktasNustatytas}>
+            Atnaujinti statistiką dabar
+          </Button>
+        }
+      />
 
       {!busena.apiRaktasNustatytas && (
-        <Alert severity="warning" sx={{ mt: 2 }}>
+        <Alert severity="warning" sx={{ mb: 2 }}>
           Nenustatytas statistikos API raktas. IntelliJ paleidimo konfigūracijos aplinkos kintamuosiuose įrašykite
           API_NBA_KEY ir perkraukite backend.
         </Alert>
       )}
 
-      <Button
-        variant="contained"
-        sx={{ mt: 2 }}
-        onClick={atnaujinti}
-        disabled={busena.vyksta || !busena.apiRaktasNustatytas}
-      >
-        Atnaujinti statistiką dabar
-      </Button>
-
       {busena.vyksta && (
-        <Box sx={{ mt: 2 }}>
+        <Box sx={{ mb: 2 }}>
           <LinearProgress />
           <Typography variant="body2" sx={{ mt: 1 }}>
             {busena.eiga ?? 'Atnaujinama…'}. Tai gali užtrukti kelias minutes: nemokamas API leidžia nedaug
@@ -160,30 +160,32 @@ export default function StatistikosValdymoLangas() {
       )}
 
       {klaida && (
-        <Alert severity="error" sx={{ mt: 2 }}>
+        <Alert severity="error" sx={{ mb: 2 }}>
           {klaida}
         </Alert>
       )}
       {rezultatas &&
         (rezultatas.sekmingas ? (
-          <Alert severity="success" sx={{ mt: 2 }}>
+          <Alert severity="success" sx={{ mb: 2 }}>
             {rezultatas.pranesimas}. Gauta rungtynių: {rezultatas.rungtyniu}, žaidėjų įrašų: {rezultatas.zaidejuIrasu},
             perskaičiuota lygų: {rezultatas.perskaiciuotaLygu}.
           </Alert>
         ) : (
-          <Alert severity="error" sx={{ mt: 2 }}>
+          <Alert severity="error" sx={{ mb: 2 }}>
             Nepavyko atnaujinti statistikos: {rezultatas.pranesimas}
           </Alert>
         ))}
 
-      <Grid container spacing={2} sx={{ mt: 1 }}>
+      <Grid container spacing={2}>
         {korteles.map((k) => (
           <Grid item xs={12} sm={6} md={3} key={k.pavadinimas}>
             <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="overline" component="div" color="text.disabled">
                 {k.pavadinimas}
               </Typography>
-              <Typography variant="h6">{k.reiksme}</Typography>
+              <Typography sx={{ fontFamily: antrastesSriftas, fontWeight: 600, fontSize: 24, lineHeight: 1.2 }}>
+                {k.reiksme}
+              </Typography>
               {k.papildomai && (
                 <Typography variant="body2" color="text.secondary">
                   {k.papildomai}
@@ -194,9 +196,8 @@ export default function StatistikosValdymoLangas() {
         ))}
       </Grid>
 
-      <Paper variant="outlined" sx={{ mt: 3, p: 2 }}>
-        <Typography variant="h6">Atnaujinimų istorija</Typography>
-        <Table size="small">
+      <Skydelis pavadinimas="Atnaujinimų istorija" sx={{ mt: 3 }}>
+        <Table>
           <TableHead>
             <TableRow>
               <TableCell sx={{ whiteSpace: 'nowrap' }}>Data ir laikas</TableCell>
@@ -236,7 +237,7 @@ export default function StatistikosValdymoLangas() {
             ))}
           </TableBody>
         </Table>
-      </Paper>
+      </Skydelis>
     </>
   )
 }

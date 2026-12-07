@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   MenuItem,
-  Paper,
   Table,
   TableBody,
   TableCell,
@@ -17,6 +16,7 @@ import {
 import { api, klaidosTekstas } from '../api'
 import { useAuth } from '../AuthContext'
 import { useLyga } from '../LygaContext'
+import { PuslapioAntraste, Skydelis } from '../components/Isdestymas'
 
 type Lyga = {
   id: number
@@ -85,45 +85,54 @@ export default function KomanduReitinguLangas() {
 
   return (
     <>
-      <Typography variant="h5">Komandų reitingai</Typography>
-      <Typography color="text.secondary">Komandos surikiuotos pagal virtualių taškų sumą</Typography>
+      <PuslapioAntraste
+        pavadinimas="Komandų reitingai"
+        aprasas="Komandos surikiuotos pagal virtualių taškų sumą"
+        desine={
+          reitingai &&
+          reitingai.lygos.length > 0 && (
+            <TextField
+              select
+              size="small"
+              label="Lyga"
+              value={String(pasirinktaLyga || reitingai.lygosId || '')}
+              onChange={(e) => setPasirinktaLyga(Number(e.target.value))}
+              sx={{ minWidth: 260 }}
+            >
+              {reitingai.lygos.map((l) => (
+                <MenuItem key={l.id} value={String(l.id)}>
+                  {l.pavadinimas}
+                </MenuItem>
+              ))}
+            </TextField>
+          )
+        }
+      />
 
       {klaida && (
-        <Alert severity="error" sx={{ mt: 2 }}>
+        <Alert severity="error" sx={{ mb: 2 }}>
           {klaida}
         </Alert>
       )}
 
       {reitingai && reitingai.lygos.length === 0 && (
-        <Alert severity="info" sx={{ mt: 2 }}>
+        <Alert severity="info" sx={{ mb: 2 }}>
           Nedalyvaujate nė vienoje lygoje
         </Alert>
       )}
 
       {reitingai && reitingai.lygos.length > 0 && (
         <>
-          <TextField
-            select
-            size="small"
-            label="Lyga"
-            value={String(pasirinktaLyga || reitingai.lygosId || '')}
-            onChange={(e) => setPasirinktaLyga(Number(e.target.value))}
-            sx={{ mt: 2, minWidth: 280 }}
+          <Skydelis
+            pavadinimas={
+              reitingai.lygos.find((l) => l.id === (Number(pasirinktaLyga) || reitingai.lygosId))?.pavadinimas ??
+              'Lyga'
+            }
+            meta={`Paskutinis turas: ${
+              reitingai.paskutinioTuroPradzia ? turoSavaite(reitingai.paskutinioTuroPradzia) : 'dar nesužaistas'
+            }`}
           >
-            {reitingai.lygos.map((l) => (
-              <MenuItem key={l.id} value={String(l.id)}>
-                {l.pavadinimas}
-              </MenuItem>
-            ))}
-          </TextField>
-
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Paskutinis turas:{' '}
-            {reitingai.paskutinioTuroPradzia ? turoSavaite(reitingai.paskutinioTuroPradzia) : 'dar nesužaistas'}
-          </Typography>
-
-          <Paper variant="outlined" sx={{ mt: 1 }}>
-            <Table size="small">
+            <Table>
               <TableHead>
                 <TableRow>
                   <TableCell>Vieta</TableCell>
@@ -174,7 +183,7 @@ export default function KomanduReitinguLangas() {
                 ))}
               </TableBody>
             </Table>
-          </Paper>
+          </Skydelis>
         </>
       )}
     </>

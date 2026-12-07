@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Alert, Box, Button, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
 
 const schema = z.object({
@@ -40,27 +40,35 @@ export default function RegistracijosForma() {
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit(pateikti)} sx={{ maxWidth: 400 }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>
+    <Paper component="form" onSubmit={handleSubmit(pateikti)} sx={{ maxWidth: 520, mx: 'auto', mt: 4, p: 4 }}>
+      <Typography variant="overline" color="text.disabled">
+        Fantasy krepšinis
+      </Typography>
+      <Typography variant="h5" sx={{ mb: 1 }}>
         Registracija
       </Typography>
+      <Typography color="text.secondary" sx={{ mb: 1 }}>
+        Sukurkite paskyrą – po registracijos ją patvirtinsite el. pašto kodu
+      </Typography>
       {klaida && <Alert severity="error">{klaida}</Alert>}
-      <TextField
-        label="Vardas"
-        fullWidth
-        margin="normal"
-        {...register('vardas')}
-        error={!!errors.vardas}
-        helperText={errors.vardas?.message}
-      />
-      <TextField
-        label="Pavardė"
-        fullWidth
-        margin="normal"
-        {...register('pavarde')}
-        error={!!errors.pavarde}
-        helperText={errors.pavarde?.message}
-      />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>
+        <TextField
+          label="Vardas"
+          fullWidth
+          margin="normal"
+          {...register('vardas')}
+          error={!!errors.vardas}
+          helperText={errors.vardas?.message}
+        />
+        <TextField
+          label="Pavardė"
+          fullWidth
+          margin="normal"
+          {...register('pavarde')}
+          error={!!errors.pavarde}
+          helperText={errors.pavarde?.message}
+        />
+      </Box>
       <TextField
         label="El. paštas"
         fullWidth
@@ -87,9 +95,12 @@ export default function RegistracijosForma() {
         error={!!errors.slaptazodis}
         helperText={errors.slaptazodis?.message}
       />
-      <Button type="submit" variant="contained" sx={{ mt: 2 }}>
+      <Button type="submit" variant="contained" size="large" fullWidth sx={{ mt: 2 }}>
         Registruotis
       </Button>
-    </Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>
+        Jau turite paskyrą? <Link to="/prisijungimas">Prisijunkite</Link>
+      </Typography>
+    </Paper>
   )
 }

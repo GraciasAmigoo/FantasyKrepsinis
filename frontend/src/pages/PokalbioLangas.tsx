@@ -11,6 +11,8 @@ import {
   Typography,
 } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
+import { PuslapioAntraste } from '../components/Isdestymas'
+import { spalvos } from '../theme'
 
 type Zinute = {
   id: number
@@ -80,12 +82,19 @@ export default function PokalbioLangas() {
 
   return (
     <Box sx={{ maxWidth: 800, mx: 'auto', mt: 3 }}>
-      <Button
-        onClick={() => navigate('/pokalbiai')}
-        sx={{ mb: 2 }}
-      >
-        ← Grįžti į pokalbius
-      </Button>
+      <PuslapioAntraste
+        kelias={
+          <Box
+            component="span"
+            onClick={() => navigate('/pokalbiai')}
+            sx={{ cursor: 'pointer', '&:hover': { color: 'text.secondary' } }}
+          >
+            ← Grįžti į pokalbius
+          </Box>
+        }
+        pavadinimas="Pokalbis"
+        aprasas={`${zinutes.length} žinutės`}
+      />
 
       {klaida && (
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -122,7 +131,7 @@ export default function PokalbioLangas() {
                     <Box
                     sx={{
                         maxWidth: '75%',
-                        bgcolor: mano ? 'primary.light' : 'grey.200',
+                        bgcolor: mano ? spalvos.akcentasSviesus : spalvos.linija2,
                         color: 'text.primary',
                         borderRadius: 2,
                         p: 1.5,

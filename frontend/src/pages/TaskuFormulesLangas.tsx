@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
 import { useAuth } from '../AuthContext'
+import { PuslapioAntraste, Skydelis } from '../components/Isdestymas'
 import {
   Koeficientai,
   KoeficientuLaukai,
@@ -88,40 +89,51 @@ export default function TaskuFormulesLangas() {
   if (!vartotojas) return <Typography>Prisijunkite.</Typography>
 
   return (
-    <Box component="form" onSubmit={handleSubmit(issaugoti)} sx={{ maxWidth: 560 }}>
-      <Typography variant="h5">Taškų skaičiavimo formulė</Typography>
-      <Typography color="text.secondary">Kiekvienam statistikos rodikliui nustatomas koeficientas</Typography>
-      {formule && <Typography sx={{ mt: 2 }}>Lyga: {formule.lygosPavadinimas}</Typography>}
+    <Box component="form" onSubmit={handleSubmit(issaugoti)}>
+      <PuslapioAntraste
+        kelias={
+          <>
+            <Link to={`/lygos/${id}`}>{formule?.lygosPavadinimas ?? 'Lyga'}</Link>&nbsp; / &nbsp;
+            <Link to={`/lygos/${id}/redagavimas`}>Redagavimas</Link>&nbsp; / &nbsp;Taškų formulė
+          </>
+        }
+        pavadinimas="Taškų skaičiavimo formulė"
+        aprasas="Kiekvienam statistikos rodikliui nustatomas koeficientas"
+      />
 
       {klaida && (
-        <Alert severity="error" sx={{ mt: 2 }}>
+        <Alert severity="error" sx={{ mb: 2 }}>
           {klaida}
         </Alert>
       )}
       {pranesimas && (
-        <Alert severity="success" sx={{ mt: 2 }}>
+        <Alert severity="success" sx={{ mb: 2 }}>
           {pranesimas}
         </Alert>
       )}
 
-      {formule && (
-        <>
-          <KoeficientuLentele register={register} errors={errors} />
+      <Skydelis pavadinimas="Koeficientai" meta={formule?.lygosPavadinimas} sx={{ maxWidth: 640 }}>
+        <Box sx={{ px: 2.5, pb: 2.5 }}>
+          {formule && (
+            <>
+              <KoeficientuLentele register={register} errors={errors} />
 
-          {formule.turasSuzaistas && (
-            <Alert severity="warning" sx={{ mt: 2 }}>
-              Lygoje jau sužaistas bent vienas turas, todėl išsaugojus formulę komandų taškai bus perskaičiuoti.
-            </Alert>
+              {formule.turasSuzaistas && (
+                <Alert severity="warning" sx={{ mt: 2 }}>
+                  Lygoje jau sužaistas bent vienas turas, todėl išsaugojus formulę komandų taškai bus perskaičiuoti.
+                </Alert>
+              )}
+
+              <Button type="submit" variant="contained" disabled={saugoma} sx={{ mt: 2, mr: 1 }}>
+                Išsaugoti formulę
+              </Button>
+              <Button color="inherit" sx={{ mt: 2 }} component={Link} to={`/lygos/${id}/redagavimas`}>
+                {pranesimas ? 'Grįžti į lygos redagavimą' : 'Atšaukti'}
+              </Button>
+            </>
           )}
-
-          <Button type="submit" variant="contained" disabled={saugoma} sx={{ mt: 2, mr: 1 }}>
-            Išsaugoti formulę
-          </Button>
-          <Button sx={{ mt: 2 }} component={Link} to={`/lygos/${id}/redagavimas`}>
-            {pranesimas ? 'Grįžti į lygos redagavimą' : 'Atšaukti'}
-          </Button>
-        </>
-      )}
+        </Box>
+      </Skydelis>
 
       <Dialog open={laukiaPatvirtinimo !== null} onClose={() => setLaukiaPatvirtinimo(null)}>
         <DialogTitle>Pakeisti formulę?</DialogTitle>

@@ -16,6 +16,7 @@ import {
 } from '@mui/material'
 import { api, klaidosTekstas, tekstas } from '../api'
 import { useAuth } from '../AuthContext'
+import { PuslapioAntraste } from '../components/Isdestymas'
 
 type ZaidejoReitingas = {
   vieta: number
@@ -109,72 +110,73 @@ export default function ZaidejuReitinguLangas() {
 
   return (
     <>
-      <Typography variant="h5">Žaidėjų reitingai</Typography>
-      <Typography color="text.secondary">Surikiuota pagal vidutiniškai per rungtynes pelnytus taškus</Typography>
+      <PuslapioAntraste
+        pavadinimas="Žaidėjų reitingai"
+        aprasas="Surikiuota pagal vidutiniškai per rungtynes pelnytus taškus"
+      />
 
       {klaida && (
-        <Alert severity="error" sx={{ mt: 2 }}>
+        <Alert severity="error" sx={{ mb: 2 }}>
           {klaida}
         </Alert>
       )}
 
       {reitingai && !reitingai.yraReitingu && (
-        <Alert severity="info" sx={{ mt: 2 }}>
+        <Alert severity="info" sx={{ mb: 2 }}>
           Reitingų dar nėra
         </Alert>
       )}
 
       {reitingai?.yraReitingu && (
         <>
-          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
-            <TextField
-              size="small"
-              label="Vardas arba pavardė"
-              value={paieska}
-              onChange={(e) => {
-                setPaieska(e.target.value)
-                setPuslapis(0)
-              }}
-              sx={{ minWidth: 240 }}
-            />
-            <TextField
-              select
-              size="small"
-              label="Pozicija"
-              value={pozicija}
-              onChange={(e) => setPozicija(e.target.value)}
-              SelectProps={{ displayEmpty: true }}
-              InputLabelProps={{ shrink: true }}
-              sx={{ minWidth: 240 }}
-            >
-              <MenuItem value="">Visos pozicijos</MenuItem>
-              {POZICIJOS.map((p) => (
-                <MenuItem key={p} value={p}>
-                  {tekstas(p)}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              size="small"
-              label="Reali komanda"
-              value={komandosId}
-              onChange={(e) => setKomandosId(e.target.value)}
-              SelectProps={{ displayEmpty: true }}
-              InputLabelProps={{ shrink: true }}
-              sx={{ minWidth: 240 }}
-            >
-              <MenuItem value="">Visos realios komandos</MenuItem>
-              {reitingai.komandos.map((k) => (
-                <MenuItem key={k.id} value={String(k.id)}>
-                  {k.pavadinimas}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
-
-          <Paper variant="outlined" sx={{ mt: 2 }}>
-            <Table size="small">
+          <Paper variant="outlined">
+            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', px: 2.5, py: 2 }}>
+              <TextField
+                size="small"
+                label="Vardas arba pavardė"
+                value={paieska}
+                onChange={(e) => {
+                  setPaieska(e.target.value)
+                  setPuslapis(0)
+                }}
+                sx={{ minWidth: 240 }}
+              />
+              <TextField
+                select
+                size="small"
+                label="Pozicija"
+                value={pozicija}
+                onChange={(e) => setPozicija(e.target.value)}
+                SelectProps={{ displayEmpty: true }}
+                InputLabelProps={{ shrink: true }}
+                sx={{ minWidth: 240 }}
+              >
+                <MenuItem value="">Visos pozicijos</MenuItem>
+                {POZICIJOS.map((p) => (
+                  <MenuItem key={p} value={p}>
+                    {tekstas(p)}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                size="small"
+                label="Reali komanda"
+                value={komandosId}
+                onChange={(e) => setKomandosId(e.target.value)}
+                SelectProps={{ displayEmpty: true }}
+                InputLabelProps={{ shrink: true }}
+                sx={{ minWidth: 240 }}
+              >
+                <MenuItem value="">Visos realios komandos</MenuItem>
+                {reitingai.komandos.map((k) => (
+                  <MenuItem key={k.id} value={String(k.id)}>
+                    {k.pavadinimas}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
+            <Table>
               <TableHead>
                 <TableRow>
                   <TableCell>#</TableCell>

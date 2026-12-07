@@ -14,6 +14,7 @@ import { useAuth } from '../AuthContext'
 import PrisijungimoForma from './PrisijungimoForma'
 import KomanduReitinguLangas from './KomanduReitinguLangas'
 import AdministruojamuLyguLangas from './AdministruojamuLyguLangas'
+import { PuslapioAntraste, Skydelis } from '../components/Isdestymas'
 
 type Lyga = {
   id: number
@@ -53,73 +54,70 @@ export default function PagrindinisLangas() {
     return <PrisijungimoForma />
   }
 
+  const role = paprastasVartotojas ? 'Vartotojas' : tekstas(vartotojas.role)
+
   return (
     <>
-      <Typography variant="h5">
-        Sveiki, {vartotojas.vardas}!
-      </Typography>
-
-      <Typography color="text.secondary">
-        Rolė: {paprastasVartotojas ? 'Vartotojas' : tekstas(vartotojas.role)}
-      </Typography>
-
-      {administratorius && (
-        <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button variant="contained" component={Link} to="/lygos/nauja">
-            Sukurti lygą
-          </Button>
-          <Button variant="outlined" component={Link} to="/administruojamos-lygos">
-            Administruojamos lygos
-          </Button>
-          <Button variant="outlined" component={Link} to="/naudotojai">
-            Naudotojai
-          </Button>
-        </Box>
+      {/* Paprastam naudotojui ir lygos administratoriui – trumpas pasisveikinimas virš įterpto lango */}
+      {!administratorius && (
+        <Typography variant="body2" color="text.disabled" sx={{ mb: 1 }}>
+          Sveiki, {vartotojas.vardas}! · Rolė: {role}
+        </Typography>
       )}
 
       {administratorius && (
         <>
-          <Typography variant="h6" sx={{ mt: 3 }}>
-            Visos lygos
-          </Typography>
+          <PuslapioAntraste
+            kelias={`Rolė: ${role}`}
+            pavadinimas={`Sveiki, ${vartotojas.vardas}!`}
+            aprasas="Sistemos administravimas: lygos ir naudotojai"
+            desine={
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                <Button variant="contained" component={Link} to="/lygos/nauja">
+                  Sukurti lygą
+                </Button>
+                <Button variant="outlined" color="secondary" component={Link} to="/administruojamos-lygos">
+                  Administruojamos lygos
+                </Button>
+                <Button variant="outlined" color="secondary" component={Link} to="/naudotojai">
+                  Naudotojai
+                </Button>
+              </Box>
+            }
+          />
 
-          {klaida && <Alert severity="error">{klaida}</Alert>}
+          {klaida && <Alert severity="error" sx={{ mb: 2 }}>{klaida}</Alert>}
 
-          {!klaida && lygos.length === 0 && (
-            <Typography sx={{ mt: 2 }}>
-              Lygų dar nėra.
-            </Typography>
-          )}
+          <Skydelis pavadinimas="Visos lygos" meta={`${lygos.length} lygos`}>
+            {!klaida && lygos.length === 0 && (
+              <Typography color="text.disabled" sx={{ px: 2.5, pb: 2 }}>
+                Lygų dar nėra.
+              </Typography>
+            )}
 
-          <List>
-            {lygos.map(l => (
-              <ListItemButton
-                key={l.id}
-                divider
-                component={Link}
-                to={`/lygos/${l.id}`}
-              >
-                <ListItemText
-                  primary={l.pavadinimas}
-                  secondary={`${tekstas(l.tipas)}, iki ${l.maksimalusKomanduSkaicius} komandų`}
-                />
-              </ListItemButton>
-            ))}
-          </List>
+            <List disablePadding sx={{ borderTop: 1, borderColor: 'divider' }}>
+              {lygos.map(l => (
+                <ListItemButton
+                  key={l.id}
+                  divider
+                  component={Link}
+                  to={`/lygos/${l.id}`}
+                  sx={{ px: 2.5 }}
+                >
+                  <ListItemText
+                    primary={l.pavadinimas}
+                    secondary={`${tekstas(l.tipas)}, iki ${l.maksimalusKomanduSkaicius} komandų`}
+                  />
+                </ListItemButton>
+              ))}
+            </List>
+          </Skydelis>
         </>
       )}
 
-      {paprastasVartotojas && (
-        <Box sx={{ mt: 3 }}>
-          <KomanduReitinguLangas />
-        </Box>
-      )}
+      {paprastasVartotojas && <KomanduReitinguLangas />}
 
-      {lygosAdministratorius && (
-        <Box sx={{ mt: 3 }}>
-          <AdministruojamuLyguLangas />
-        </Box>
-      )}
+      {lygosAdministratorius && <AdministruojamuLyguLangas />}
     </>
   )
 }

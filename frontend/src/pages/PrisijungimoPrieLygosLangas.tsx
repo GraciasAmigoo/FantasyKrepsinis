@@ -4,18 +4,17 @@ import {
   Alert,
   Box,
   Button,
-  Paper,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
   TextField,
-  Typography,
 } from '@mui/material'
 import { api, klaidosTekstas, tekstas } from '../api'
 import { useAuth } from '../AuthContext'
 import { useLyga } from '../LygaContext'
+import { PuslapioAntraste, Skydelis } from '../components/Isdestymas'
 
 type VieshaLyga = {
   id: number
@@ -106,10 +105,11 @@ export default function PrisijungimoPrieLygosLangas() {
   }
 
   return (
-    <Box sx={{ maxWidth: 800 }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>
-        Prisijungimas prie lygos
-      </Typography>
+    <Box sx={{ maxWidth: 860 }}>
+      <PuslapioAntraste
+        pavadinimas="Prisijungimas prie lygos"
+        aprasas="Įveskite gautą kvietimo kodą arba prisijunkite prie viešos lygos"
+      />
 
       {klaida && (
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -117,15 +117,14 @@ export default function PrisijungimoPrieLygosLangas() {
         </Alert>
       )}
 
-      <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
-        <Typography variant="h6">Turiu kvietimą</Typography>
+      <Skydelis pavadinimas="Turiu kvietimą" meta="Privačios lygos" sx={{ mb: 3 }}>
         <Box
           component="form"
           onSubmit={(e) => {
             e.preventDefault()
             prisijungtiKodu(kodas)
           }}
-          sx={{ display: 'flex', gap: 1, mt: 1 }}
+          sx={{ display: 'flex', gap: 1, px: 2.5, pb: 2.5 }}
         >
           <TextField
             size="small"
@@ -138,11 +137,10 @@ export default function PrisijungimoPrieLygosLangas() {
             Prisijungti
           </Button>
         </Box>
-      </Paper>
+      </Skydelis>
 
-      <Typography variant="h6">Viešos lygos</Typography>
-      <Paper variant="outlined" sx={{ mt: 1 }}>
-        <Table size="small">
+      <Skydelis pavadinimas="Viešos lygos" meta="Prisijungti galima be kvietimo">
+        <Table>
           <TableHead>
             <TableRow>
               <TableCell>Lyga</TableCell>
@@ -154,7 +152,9 @@ export default function PrisijungimoPrieLygosLangas() {
           <TableBody>
             {vieshos.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4}>Viešų lygų nėra</TableCell>
+                <TableCell colSpan={4} sx={{ color: 'text.disabled' }}>
+                  Viešų lygų nėra
+                </TableCell>
               </TableRow>
             )}
             {vieshos.map((l) => {
@@ -182,7 +182,7 @@ export default function PrisijungimoPrieLygosLangas() {
             })}
           </TableBody>
         </Table>
-      </Paper>
+      </Skydelis>
     </Box>
   )
 }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, Typography } from '@mui/material'
 import { api } from '../api'
+import { PuslapioAntraste, Skydelis } from '../components/Isdestymas'
 
 type Zaidejas = { vardas: string; pavarde: string }
 
@@ -64,24 +65,29 @@ export default function MainuLangas() {
     }
   }
 
+  // Vienas mainų pasiūlymas skydelyje
+  const eilute = { px: 2.5, py: 2, borderTop: 1, borderColor: 'divider' }
+
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="h5">Mainai</Typography>
-        <Button variant="contained" component={Link} to={`/lygos/${lygosId}/mainai/nauji`}>
-          Pasiūlyti mainus
-        </Button>
-      </Box>
+      <PuslapioAntraste
+        pavadinimas="Mainai"
+        aprasas="Žaidėjų mainų pasiūlymai šioje lygoje"
+        desine={
+          <Button variant="contained" component={Link} to={`/lygos/${lygosId}/mainai/nauji`}>
+            Pasiūlyti mainus
+          </Button>
+        }
+      />
 
-      {klaida && <Alert severity="error" sx={{ mt: 2 }}>{klaida}</Alert>}
+      {klaida && <Alert severity="error" sx={{ mb: 2 }}>{klaida}</Alert>}
 
-      <Typography variant="h6" sx={{ mt: 3 }}>Mano pasiūlyti mainai</Typography>
-      {duomenys.pasiulyti.length === 0 && (
-        <Typography color="text.secondary">Mainų pasiūlymų nepateikėte.</Typography>
-      )}
-      <Stack spacing={2} sx={{ mt: 1 }}>
+      <Skydelis pavadinimas="Mano pasiūlyti mainai" meta={`${duomenys.pasiulyti.length}`}>
+        {duomenys.pasiulyti.length === 0 && (
+          <Typography color="text.disabled" sx={eilute}>Mainų pasiūlymų nepateikėte.</Typography>
+        )}
         {duomenys.pasiulyti.map(m => (
-          <Paper key={m.id} sx={{ p: 2 }}>
+          <Box key={m.id} sx={eilute}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography fontWeight="bold">Naudotojui: {m.gavejas}</Typography>
               <Chip label={m.busena} color={spalva(m.busena) as any} size="small" />
@@ -98,22 +104,21 @@ export default function MainuLangas() {
                 </Button>
               </Box>
             )}
-          </Paper>
+          </Box>
         ))}
-      </Stack>
+      </Skydelis>
 
-      <Typography variant="h6" sx={{ mt: 4 }}>Man pasiūlyti mainai</Typography>
-      {duomenys.gauti.length === 0 && (
-        <Typography color="text.secondary">Mainų pasiūlymų negavote.</Typography>
-      )}
-      <Stack spacing={2} sx={{ mt: 1 }}>
+      <Skydelis pavadinimas="Man pasiūlyti mainai" meta={`${duomenys.gauti.length}`} sx={{ mt: 3 }}>
+        {duomenys.gauti.length === 0 && (
+          <Typography color="text.disabled" sx={eilute}>Mainų pasiūlymų negavote.</Typography>
+        )}
         {duomenys.gauti.map(m => (
-          <Paper key={m.id} sx={{ p: 2 }}>
+          <Box key={m.id} sx={eilute}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography fontWeight="bold">Siūlo: {m.siulytojas}</Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 {naujiIds.includes(m.id) && (
-                  <Chip label="Naujas" color="error" size="small" />
+                  <Chip label="Naujas" color="primary" size="small" />
                 )}
                 <Chip label={m.busena} color={spalva(m.busena) as any} size="small" />
               </Box>
@@ -133,9 +138,9 @@ export default function MainuLangas() {
                 </Button>
               </Box>
             )}
-          </Paper>
+          </Box>
         ))}
-      </Stack>
+      </Skydelis>
     </>
   )
 }

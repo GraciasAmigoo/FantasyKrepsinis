@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Alert,
   Box,
@@ -12,6 +12,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { PuslapioAntraste } from '../components/Isdestymas'
 import { api, klaidosTekstas } from '../api'
 
 type Vartotojas = {
@@ -91,10 +92,16 @@ export default function NaujoPokalbioLangas() {
   }
 
   return (
-    <Box sx={{ maxWidth: 650, mx: 'auto', mt: 3 }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>
-        Naujas pokalbis
-      </Typography>
+    <Box sx={{ maxWidth: 650, mx: 'auto' }}>
+      <PuslapioAntraste
+        kelias={
+          <>
+            <Link to="/pokalbiai">Pokalbiai</Link>&nbsp; / &nbsp;Naujas
+          </>
+        }
+        pavadinimas="Naujas pokalbis"
+        aprasas="Pasirinkite gavėjus ir parašykite pirmą žinutę"
+      />
 
       {klaida && (
         <Alert severity="error" sx={{ mb: 2 }}>

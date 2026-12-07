@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import axios from 'axios'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Alert, Box, Button, TextField, Typography } from '@mui/material'
+import { Alert, Button, Paper, TextField, Typography } from '@mui/material'
 import { useAuth } from '../AuthContext'
 import GoogleMygtukas from './GoogleMygtukas'
 
@@ -43,9 +43,15 @@ export default function PrisijungimoForma() {
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit(pateikti)} sx={{ maxWidth: 400 }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>
+    <Paper component="form" onSubmit={handleSubmit(pateikti)} sx={{ maxWidth: 440, mx: 'auto', mt: 4, p: 4 }}>
+      <Typography variant="overline" color="text.disabled">
+        Fantasy krepšinis
+      </Typography>
+      <Typography variant="h5" sx={{ mb: 1 }}>
         Prisijungimas
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 1 }}>
+        Prisijunkite prie savo paskyros
       </Typography>
       {pranesimas && <Alert severity="success">{pranesimas}</Alert>}
       {klaida && <Alert severity="error">{klaida}</Alert>}
@@ -66,10 +72,13 @@ export default function PrisijungimoForma() {
         error={!!errors.slaptazodis}
         helperText={errors.slaptazodis?.message}
       />
-      <Button type="submit" variant="contained" sx={{ mt: 2 }}>
+      <Button type="submit" variant="contained" size="large" fullWidth sx={{ mt: 2 }}>
         Prisijungti
       </Button>
       <GoogleMygtukas />
-    </Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>
+        Neturite paskyros? <Link to="/registracija">Registruokitės</Link>
+      </Typography>
+    </Paper>
   )
 }

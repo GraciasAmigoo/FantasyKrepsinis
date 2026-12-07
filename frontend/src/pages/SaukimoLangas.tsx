@@ -20,6 +20,7 @@ import {
   Typography,
 } from '@mui/material'
 import { api, klaidosTekstas, tekstas } from '../api'
+import { PuslapioAntraste, Rodikliai, Rodiklis } from '../components/Isdestymas'
 
 // Klasifikatorių id (tokie patys kaip backend SaukimoServisas ir DB lentelėse saukimo_busena / saukimo_tipas)
 const BUSENA_NEPRASIDEJES = 1
@@ -277,23 +278,30 @@ export default function SaukimoLangas() {
 
   return (
     <Box>
-      <Button variant="outlined" sx={{ mb: 2 }} onClick={() => navigate(-1)}>
-        Grįžti atgal
-      </Button>
-
-      <Typography variant="h4" sx={{ mb: 1 }}>
-        {lyga.pavadinimas} – šaukimas
-      </Typography>
-
-      <Stack direction="row" spacing={1} sx={{ mb: 2 }} useFlexGap flexWrap="wrap">
-        <Chip
-          label={enumTekstas(lyga.saukimoBusena)}
-          color={vyksta ? 'success' : pasibaiges ? 'default' : 'warning'}
-        />
-        <Chip variant="outlined" label={`Tipas: ${enumTekstas(lyga.saukimoTipas)}`} />
-        <Chip variant="outlined" label={`Laiko limitas: ${lyga.laikoLimitas} s`} />
-        <Chip variant="outlined" label={`Ratų: ${lyga.ratuSkaicius}`} />
-      </Stack>
+      <PuslapioAntraste
+        kelias={
+          <Box
+            component="span"
+            onClick={() => navigate(-1)}
+            sx={{ cursor: 'pointer', '&:hover': { color: 'text.secondary' } }}
+          >
+            ← Grįžti atgal
+          </Box>
+        }
+        pavadinimas={`${lyga.pavadinimas} – šaukimas`}
+        aprasas={`Tipas: ${enumTekstas(lyga.saukimoTipas)} · laiko limitas ${lyga.laikoLimitas} s · ratų: ${lyga.ratuSkaicius}`}
+        desine={
+          <Rodikliai>
+            <Rodiklis
+              pavadinimas="Būsena"
+              reiksme={enumTekstas(lyga.saukimoBusena)}
+              taskas={vyksta ? 'zalias' : 'pilkas'}
+            />
+            {vyksta && <Rodiklis pavadinimas="Ėjimas" reiksme={lyga.dabartinisEjimas} is={lyga.visoEjimu} />}
+            {vyksta && <Rodiklis pavadinimas="Ratas" reiksme={lyga.dabartinisRatas} is={lyga.ratuSkaicius} />}
+          </Rodikliai>
+        }
+      />
 
       {veiksmoKlaida && (
         <Alert severity="error" sx={{ mb: 2 }} onClose={() => setVeiksmoKlaida('')}>

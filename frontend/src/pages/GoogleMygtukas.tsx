@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Box } from '@mui/material'
+import { Alert, Box, Divider } from '@mui/material'
 import { api, klaidosTekstas } from '../api'
 import { useAuth } from '../AuthContext'
 
@@ -68,12 +68,15 @@ export default function GoogleMygtukas() {
 
   return (
     <Box sx={{ mt: 3 }}>
+      <Divider sx={{ mb: 2, color: 'text.disabled', fontSize: 13 }}>arba</Divider>
       {klaida && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {klaida}
         </Alert>
       )}
-      <div ref={vieta} />
+      <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        <div ref={vieta} />
+      </Box>
     </Box>
   )
 }

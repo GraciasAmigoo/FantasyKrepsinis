@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Alert, Box, Button, Checkbox, List, ListItemButton, ListItemText,
   Paper, Step, StepLabel, Stepper, Table, TableBody, TableCell,
   TableHead, TableRow, Typography
 } from '@mui/material'
 import { api } from '../api'
+import { PuslapioAntraste } from '../components/Isdestymas'
 
 type Komanda = { id: number; pavadinimas: string; savininkas?: string }
 type Zaidejas = {
@@ -123,11 +124,21 @@ export default function MainuPasiulymoForma() {
 
   return (
     <>
-      <Typography variant="h5" sx={{ mb: 2 }}>Pasiūlyti mainus</Typography>
+      <PuslapioAntraste
+        kelias={
+          <>
+            <Link to={grizti}>Mainai</Link>&nbsp; / &nbsp;Naujas pasiūlymas
+          </>
+        }
+        pavadinimas="Pasiūlyti mainus"
+        aprasas="Pasirinkite komandą, norimus gauti ir siūlomus krepšininkus"
+      />
 
-      <Stepper activeStep={zingsnis} sx={{ mb: 3 }}>
-        {zingsniai.map(s => <Step key={s}><StepLabel>{s}</StepLabel></Step>)}
-      </Stepper>
+      <Paper sx={{ px: 3, py: 2.5, mb: 3 }}>
+        <Stepper activeStep={zingsnis}>
+          {zingsniai.map(s => <Step key={s}><StepLabel>{s}</StepLabel></Step>)}
+        </Stepper>
+      </Paper>
 
       {klaida && <Alert severity="error" sx={{ mb: 2 }}>{klaida}</Alert>}
 

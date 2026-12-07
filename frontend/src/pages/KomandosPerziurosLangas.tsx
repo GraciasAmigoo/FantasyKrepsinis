@@ -4,16 +4,17 @@ import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert,
   Box,
-  Button,
-  Card,
-  CardContent,
   CircularProgress,
-  FormControl,
   MenuItem,
-  Select,
-  Typography
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField
 } from '@mui/material'
 import { api, tekstas } from '../api'
+import { PozicijosZyme, PuslapioAntraste, Rodikliai, Rodiklis, Skydelis, skaicius } from '../components/Isdestymas'
 
 type Zaidejas = {
   id: number
@@ -99,96 +100,79 @@ export default function KomandosPerziurosLangas() {
 
   return (
     <Box>
-      <Button
-        variant="outlined"
-        sx={{ mb: 2 }}
-        onClick={() => navigate(-1)}
-      >
-        Grįžti atgal
-      </Button>
-
-      <Typography variant="h4" sx={{ mb: 1 }}>
-        {komanda.pavadinimas}
-      </Typography>
-
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Lyga: {komanda.lygosPavadinimas ?? 'Nenurodyta'}
-      </Typography>
-
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography>
-            **Komandos taškai:** {komanda.virtualiuTaskuSuma ?? 0}
-          </Typography>
-
-          <Typography>
-            **Vieta lygoje:** {komanda.vieta ?? 'Nenurodyta'}
-          </Typography>
-
-          <Typography>
-            **Žaidėjų skaičius:** {komanda.zaidejai.length}
-          </Typography>
-        </CardContent>
-      </Card>
-
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 2 }}>
-        <Typography variant="h5">
-          Komandos žaidėjai
-        </Typography>
-
-        <FormControl size="small" sx={{ minWidth: 170 }}>
-          <Select
-            value={rusiuotiPagal}
-            onChange={e => setRusiuotiPagal(e.target.value)}
+      <PuslapioAntraste
+        kelias={
+          <Box
+            component="span"
+            onClick={() => navigate(-1)}
+            sx={{ cursor: 'pointer', '&:hover': { color: 'text.secondary' } }}
           >
-            <MenuItem value="pozicija">Pagal poziciją</MenuItem>
-            <MenuItem value="taskai">Pagal taškus</MenuItem>
-          </Select>
-        </FormControl>
-      </Box>
+            ← Grįžti atgal
+          </Box>
+        }
+        pavadinimas={komanda.pavadinimas}
+        aprasas={`Lyga: ${komanda.lygosPavadinimas ?? 'Nenurodyta'}`}
+        desine={
+          <Rodikliai>
+            <Rodiklis pavadinimas="Komandos taškai" reiksme={komanda.virtualiuTaskuSuma ?? 0} />
+            <Rodiklis pavadinimas="Vieta lygoje" reiksme={komanda.vieta ?? '—'} />
+            <Rodiklis pavadinimas="Žaidėjai" reiksme={komanda.zaidejai.length} />
+          </Rodikliai>
+        }
+      />
 
       {surikiuotiZaidejai.length === 0 ? (
         <Alert severity="info">
           Komandoje žaidėjų nėra.
         </Alert>
       ) : (
-        surikiuotiZaidejai.map(zaidejas => (
-          <Card key={zaidejas.id} sx={{ mb: 2 }}>
-            <CardContent>
-              <Typography variant="h6">
-                {zaidejas.vardas} {zaidejas.pavarde}
-                {zaidejas.kapitonas ? ' (Kapitonas)' : ''}
-              </Typography>
-
-              <Typography>
-                Pozicija: {tekstas(zaidejas.pozicija)}
-              </Typography>
-
-              <Typography>
-                Marškinėlių numeris:{' '}
-                {zaidejas.marskineliuNumeris ?? '—'}
-              </Typography>
-
-              <Typography>
-                Taškai per turą:{' '}
-                {zaidejas.virtualiuTaskaiPerTura ?? 0}
-              </Typography>
-
-              <Typography>
-                Taškų vidurkis:{' '}
-                {zaidejas.virtualiuTaskuVidurkis ?? 0}
-              </Typography>
-
-              <Typography>
-                Būsena komandoje: {tekstas(zaidejas.busena)}
-              </Typography>
-
-              <Typography>
-                Sveikatos būklė: {tekstas(zaidejas.sveikatosBukle)}
-              </Typography>
-            </CardContent>
-          </Card>
-        ))
+        <Skydelis
+          pavadinimas="Komandos žaidėjai"
+          meta={
+            <TextField
+              select
+              size="small"
+              value={rusiuotiPagal}
+              onChange={e => setRusiuotiPagal(e.target.value)}
+              sx={{ minWidth: 170 }}
+            >
+              <MenuItem value="pozicija">Pagal poziciją</MenuItem>
+              <MenuItem value="taskai">Pagal taškus</MenuItem>
+            </TextField>
+          }
+        >
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Poz.</TableCell>
+                <TableCell>Žaidėjas</TableCell>
+                <TableCell>Nr.</TableCell>
+                <TableCell>Būsena</TableCell>
+                <TableCell>Sveikata</TableCell>
+                <TableCell align="right">Per turą</TableCell>
+                <TableCell align="right">Vidurkis</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {surikiuotiZaidejai.map(zaidejas => (
+                <TableRow key={zaidejas.id} hover>
+                  <TableCell>
+                    {zaidejas.pozicija ? <PozicijosZyme pozicija={zaidejas.pozicija} /> : '—'}
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 500 }}>
+                    {zaidejas.vardas} {zaidejas.pavarde}
+                    {zaidejas.kapitonas ? ' (K)' : ''}
+                  </TableCell>
+                  <TableCell>{zaidejas.marskineliuNumeris ?? '—'}</TableCell>
+                  <TableCell>{tekstas(zaidejas.busena)}</TableCell>
+                  <TableCell>{tekstas(zaidejas.sveikatosBukle)}</TableCell>
+                  <TableCell align="right">{skaicius(zaidejas.virtualiuTaskaiPerTura)}</TableCell>
+                  <TableCell align="right">{skaicius(zaidejas.virtualiuTaskuVidurkis)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Skydelis>
       )}
     </Box>
   )

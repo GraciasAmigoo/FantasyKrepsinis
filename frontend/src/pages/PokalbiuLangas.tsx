@@ -5,7 +5,6 @@ import {
   Badge,
   Box,
   Button,
-  Chip,
   List,
   ListItemButton,
   ListItemText,
@@ -14,6 +13,7 @@ import {
   Alert,
 } from '@mui/material'
 import { api } from '../api'
+import { PuslapioAntraste, Rodikliai, Rodiklis, Skydelis } from '../components/Isdestymas'
 
 type Pokalbis = {
   id: number
@@ -47,41 +47,21 @@ export default function PokalbiuLangas() {
 
   return (
     <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 2,
-          mb: 3,
-        }}
-      >
-              {!kraunama && !klaida && (
-        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-          <Chip label={`Aktyvūs pokalbiai: ${aktyvuPokalbiu}`} />
-          <Chip
-            color={neperskaitytuViso > 0 ? 'error' : 'default'}
-            label={
-              neperskaitytuViso > 0
-                ? `Neperskaitytos žinutės: ${neperskaitytuViso}`
-                : 'Neperskaitytų žinučių nėra'
-            }
-          />
-        </Box>
-      )}
-        <Typography variant="h5">
-          Mano pokalbiai
-        </Typography>
-
-        <Button
-          variant="contained"
-          component={Link}
-          to="/pokalbiai/naujas"
-        >
-          Naujas pokalbis
-        </Button>
-      </Box>
+      <PuslapioAntraste
+        pavadinimas="Mano pokalbiai"
+        aprasas="Žinutės su kitais lygų dalyviais"
+        desine={
+          <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 3 }}>
+            <Rodikliai>
+              <Rodiklis pavadinimas="Aktyvūs pokalbiai" reiksme={aktyvuPokalbiu} />
+              <Rodiklis pavadinimas="Neperskaitytos" reiksme={neperskaitytuViso} />
+            </Rodikliai>
+            <Button variant="contained" component={Link} to="/pokalbiai/naujas">
+              Naujas pokalbis
+            </Button>
+          </Box>
+        }
+      />
 
       {kraunama && (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
@@ -98,27 +78,30 @@ export default function PokalbiuLangas() {
       )}
 
       {!kraunama && !klaida && pokalbiai.length > 0 && (
-        <List>
-          {pokalbiai.map((pokalbis) => (
-            <ListItemButton
-              key={pokalbis.id}
-              divider
-              component={Link}
-              to={`/pokalbiai/${pokalbis.id}`}
-            >
-                            <ListItemText
-                primary={pokalbis.pavadinimas}
-                secondary={pokalbis.paskutineZinute}
-                primaryTypographyProps={{
-                  fontWeight: pokalbis.neperskaitytos > 0 ? 'bold' : 'normal',
-                }}
-              />
-              {pokalbis.neperskaitytos > 0 && (
-                <Badge badgeContent={pokalbis.neperskaitytos} color="error" sx={{ mr: 2 }} />
-              )}
-            </ListItemButton>
-          ))}
-        </List>
+        <Skydelis pavadinimas="Pokalbiai" meta={`${pokalbiai.length}`}>
+          <List disablePadding sx={{ borderTop: 1, borderColor: 'divider' }}>
+            {pokalbiai.map((pokalbis) => (
+              <ListItemButton
+                key={pokalbis.id}
+                divider
+                component={Link}
+                to={`/pokalbiai/${pokalbis.id}`}
+                sx={{ px: 2.5 }}
+              >
+                <ListItemText
+                  primary={pokalbis.pavadinimas}
+                  secondary={pokalbis.paskutineZinute}
+                  primaryTypographyProps={{
+                    fontWeight: pokalbis.neperskaitytos > 0 ? 'bold' : 'normal',
+                  }}
+                />
+                {pokalbis.neperskaitytos > 0 && (
+                  <Badge badgeContent={pokalbis.neperskaitytos} color="primary" sx={{ mr: 2 }} />
+                )}
+              </ListItemButton>
+            ))}
+          </List>
+        </Skydelis>
       )}
     </Box>
   )
